@@ -6,134 +6,571 @@
 <title>Water Rising</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,sans-serif;background:#0a1628;color:#e8f4fd;height:100vh;overflow:hidden;display:flex;flex-direction:column}
-#hud{display:flex;align-items:center;justify-content:space-between;background:#0d2240;border-bottom:2px solid #1e4d8c;padding:10px 16px;gap:12px;flex-shrink:0}
-.hb{display:flex;flex-direction:column;align-items:center;gap:2px}
-.hl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#7fb3d3;font-weight:600}
-.hv{font-size:20px;font-weight:700;color:#fff}
-#water-bar-wrap{width:180px;height:14px;background:#0a1e38;border-radius:7px;overflow:hidden;border:1px solid #1e4d8c}
-#water-bar{height:100%;background:linear-gradient(90deg,#1b9ce8,#00d4ff);border-radius:7px;transition:width .4s;width:0%}
-#score-pct{font-size:13px;font-weight:700;color:#00d4ff;margin-top:3px}
-#cbadge{background:#c0392b;color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;display:none}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0a1628;color:#e8f4fd;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+
+/* HUD */
+#hud{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0d2140,#0a1f3a);border-bottom:2px solid #1e4d8c;padding:8px 20px;gap:16px;flex-shrink:0;box-shadow:0 2px 12px rgba(0,0,0,0.5)}
+.hud-block{display:flex;flex-direction:column;align-items:center;gap:2px}
+.hud-label{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#7fb3d3;font-weight:600}
+.hud-val{font-size:22px;font-weight:800;color:#fff;line-height:1}
+.hud-val.gold{color:#ffd700}
+.hud-val.green{color:#22e58a}
+#score-wrap{flex:1;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:4px}
+#score-bar-bg{width:100%;height:16px;background:#0a1628;border-radius:10px;border:1px solid #1e4d8c;overflow:hidden;position:relative}
+#score-bar{height:100%;background:linear-gradient(90deg,#1b9ce8,#00d4ff,#22e58a);border-radius:10px;transition:width .5s ease;width:0%}
+#score-pct{font-size:13px;font-weight:700;color:#00d4ff}
+.hud-icon{font-size:18px}
+#level-badge{background:linear-gradient(135deg,#1b4f8a,#0d2a5e);border:1px solid #2a7bc8;border-radius:8px;padding:4px 12px;text-align:center}
+#level-name{font-size:9px;color:#7fb3d3;text-transform:uppercase;letter-spacing:.1em}
+#level-num{font-size:20px;font-weight:800;color:#ffd700}
+
+/* MAIN */
 #main{display:flex;flex:1;overflow:hidden}
-#bp{width:130px;background:#0d2240;border-right:2px solid #1e4d8c;display:flex;flex-direction:column;padding:10px 8px;gap:6px;overflow-y:auto;flex-shrink:0}
-#bp h3{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#7fb3d3;margin-bottom:4px;text-align:center}
-.bb{cursor:pointer;background:#102d52;border:2px solid #1e4d8c;border-radius:8px;padding:8px 4px;text-align:center;transition:all .15s;user-select:none}
-.bb:hover{background:#1a4a80;border-color:#3a8fd4}
-.bb.sel{background:#1a4a80;border-color:#00d4ff;box-shadow:0 0 8px #00d4ff55}
-.bi{font-size:22px;display:block}
-.bn{font-size:10px;font-weight:600;color:#a8cce8;margin-top:3px}
-.bc{font-size:10px;color:#f5c842}
-.bs{font-size:9px;color:#00d4ff}
-.sep{height:1px;background:#1e4d8c;margin:4px 0}
-#db{cursor:pointer;background:#2d1010;border:2px solid #7c2222;border-radius:8px;padding:6px 4px;text-align:center;font-size:11px;color:#e07070;font-weight:600;transition:all .15s}
-#db:hover,#db.sel{background:#4a1010;border-color:#e05050;color:#ff8080}
-#mw{flex:1;display:flex;flex-direction:column;overflow:hidden}
-#mt{display:flex;align-items:center;gap:10px;padding:6px 12px;background:#0a1e38;border-bottom:1px solid #1e4d8c;font-size:12px;color:#7fb3d3}
-#vm{flex:1;overflow:auto;padding:16px;display:flex;align-items:flex-start;justify-content:center}
-#grid{display:grid;gap:3px}
-.cell{width:52px;height:52px;border-radius:6px;border:1px solid #1e3d6e;background:#0f2847;display:flex;align-items:center;justify-content:center;font-size:20px;transition:background .15s;position:relative;cursor:pointer}
-.cell:hover{background:#1a3f6e;border-color:#3a7abf}
-.cell.house{background:#0f3520;border-color:#1a6b3a}
-.cell.house.conn{background:#0f5530;border-color:#00c853}
-.cell.pipe{background:#0d2e50;border-color:#1b6ea8}
-.cell.well{background:#0a2e5e;border-color:#1b5ea8}
-.cell.borehole{background:#0a253a;border-color:#0d6e8a}
-.cell.tower{background:#1a1a2e;border-color:#4a3aab}
-.cell.filter{background:#1a2e0a;border-color:#4a8a1a}
-.cell.pump{background:#2e1a0a;border-color:#8a5a1a}
-.cell.terrain{background:#071828;border-color:#0d2540;cursor:default}
-.sp{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:#00d4ff;pointer-events:none;animation:pu .7s ease forwards}
-@keyframes pu{0%{opacity:1;transform:translateX(-50%) translateY(0)}to{opacity:0;transform:translateX(-50%) translateY(-22px)}}
-#crisisbar{background:#7c1a1a;color:#fff;font-size:13px;font-weight:600;padding:7px 16px;text-align:center;display:none;border-bottom:2px solid #c0392b;flex-shrink:0}
-#crisisbar button{margin-left:12px;background:#c0392b;border:none;color:#fff;padding:3px 10px;border-radius:4px;cursor:pointer;font-size:12px}
-.ov{position:fixed;inset:0;background:#000000aa;display:none;align-items:center;justify-content:center;z-index:100}
-.ov.show{display:flex}
-.card{border-radius:14px;padding:32px;max-width:440px;width:90%;text-align:center;animation:fi .3s ease}
-@keyframes fi{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
-#icard{background:#0d2240;border:2px solid #00d4ff}
-#icard h2{color:#00d4ff;font-size:22px;margin-bottom:12px}
-#icard p{line-height:1.6;color:#c8e4f8;font-size:15px}
-#icard .stat{color:#f5c842;font-size:28px;font-weight:700;margin:16px 0}
-#wcard{background:#0d3520;border:2px solid #00c853}
-#wcard h1{color:#00c853;font-size:26px;margin-bottom:10px}
-#wcard p{color:#c8f0d8;font-size:15px;line-height:1.6;margin-bottom:8px}
-#wcard .qt{color:#f5c842;font-style:italic;margin:14px 0;font-size:14px}
-.card button{margin-top:20px;border:none;padding:10px 28px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:600}
-#icard button{background:#1b9ce8;color:#fff}
-#wcard button{background:#00c853;color:#0a1628}
-#tip{position:fixed;background:#0d2e50;border:1px solid #1e6ea8;border-radius:6px;padding:6px 10px;font-size:12px;pointer-events:none;display:none;z-index:50;max-width:200px;line-height:1.5}
+
+/* SIDEBAR */
+#sidebar{width:148px;background:linear-gradient(180deg,#0d2140,#091828);border-right:2px solid #1e4d8c;display:flex;flex-direction:column;padding:8px 6px;gap:4px;overflow-y:auto;flex-shrink:0}
+#sidebar h3{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#7fb3d3;text-align:center;padding:4px 0 2px;border-bottom:1px solid #1e4d8c;margin-bottom:2px}
+.bcard{background:linear-gradient(135deg,#102840,#0d1f35);border:1.5px solid #1e4d8c;border-radius:8px;padding:6px 4px;cursor:pointer;text-align:center;transition:all .15s;user-select:none;position:relative}
+.bcard:hover{background:linear-gradient(135deg,#1a3d5c,#142d47);border-color:#3a8fd4;transform:translateY(-1px);box-shadow:0 3px 12px rgba(26,156,232,.3)}
+.bcard.sel{background:linear-gradient(135deg,#1a4a6e,#0f3050);border-color:#00d4ff;box-shadow:0 0 10px rgba(0,212,255,.35)}
+.bcard.unafford{opacity:.45;cursor:not-allowed}
+.b-icon{font-size:22px;display:block;margin-bottom:2px}
+.b-name{font-size:10px;font-weight:700;color:#d0eaff}
+.b-cost{font-size:9px;color:#ffd700;margin-top:1px}
+.b-pts{font-size:9px;color:#22e58a}
+.sep{height:1px;background:#1e4d8c;margin:2px 0}
+#demolish-btn{background:linear-gradient(135deg,#5c1010,#3d0a0a);border:1.5px solid #8b2020;border-radius:8px;padding:6px 4px;cursor:pointer;text-align:center;color:#ff6b6b;font-size:10px;font-weight:700;transition:all .15s;margin-top:2px}
+#demolish-btn:hover{background:linear-gradient(135deg,#7a1515,#5c0f0f);border-color:#cc3333;box-shadow:0 0 8px rgba(200,50,50,.4)}
+#demolish-btn.sel{background:linear-gradient(135deg,#8b1a1a,#6b1010);border-color:#ff4444;box-shadow:0 0 10px rgba(255,68,68,.4)}
+
+/* GAME AREA */
+#game-area{flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#0f2d1a 0%,#071a0f 60%,#040f08 100%)}
+#canvas{position:absolute;top:0;left:0;cursor:crosshair}
+
+/* TOOLTIP */
+#tip{position:fixed;background:rgba(10,22,40,.95);border:1px solid #2a7bc8;border-radius:6px;padding:6px 10px;font-size:11px;color:#d0eaff;pointer-events:none;display:none;z-index:100;max-width:180px;line-height:1.4}
+
+/* TOOLBAR */
+#toolbar{height:32px;background:#071828;border-top:1px solid #1e4d8c;display:flex;align-items:center;padding:0 12px;gap:16px;font-size:11px;color:#7fb3d3;flex-shrink:0}
+#tool-info{flex:1}
+.key-hint{color:#4a9ad4;font-weight:600}
+
+/* MODAL */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:200}
+#modal.show{display:flex}
+.modal-box{background:linear-gradient(135deg,#0d2140,#091828);border:2px solid #2a7bc8;border-radius:16px;padding:28px;max-width:460px;width:90%;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.7)}
+.modal-box h2{font-size:22px;color:#00d4ff;margin-bottom:8px}
+.modal-box p{font-size:13px;color:#acd4ef;line-height:1.6;margin-bottom:16px}
+.modal-stat{font-size:28px;font-weight:800;color:#22e58a;margin:8px 0}
+.modal-btn{background:linear-gradient(135deg,#1b6fa8,#0d4a7a);border:1px solid #2a7bc8;color:#fff;border-radius:8px;padding:10px 24px;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+.modal-btn:hover{background:linear-gradient(135deg,#2280c0,#155d90);box-shadow:0 0 12px rgba(26,156,232,.4)}
+.cw-logo{color:#ffd700;font-weight:800}
+
+/* Crisis */
+#crisis{position:fixed;top:70px;right:16px;background:linear-gradient(135deg,#3d0a0a,#5c1010);border:2px solid #cc3333;border-radius:10px;padding:12px 16px;max-width:220px;display:none;z-index:150;box-shadow:0 4px 20px rgba(200,50,50,.4)}
+#crisis.show{display:block}
+#crisis h4{color:#ff6b6b;font-size:13px;margin-bottom:4px}
+#crisis p{font-size:11px;color:#ffaaaa;line-height:1.4;margin-bottom:8px}
+#crisis-btn{background:#8b2020;border:1px solid #cc3333;color:#fff;border-radius:6px;padding:6px 14px;font-size:11px;cursor:pointer;font-weight:700}
+#crisis-btn:hover{background:#a02020}
 </style>
 </head>
 <body>
+
+<!-- HUD -->
 <div id="hud">
-  <div class="hb"><span class="hl">🪣 Jerry Cans</span><span class="hv" style="color:#f5c842" id="jd">50</span></div>
-  <div class="hb"><span class="hl">💧 Water Score</span><div id="water-bar-wrap"><div id="water-bar"></div></div><span id="score-pct">0%</span></div>
-  <div class="hb"><span class="hl">🏠 Served</span><span class="hv" id="sd">0/0</span></div>
-  <div class="hb"><span class="hl">⚡ Level</span><span class="hv" id="ld">1</span></div>
-  <div id="cbadge">⚠️ CRISIS</div>
+  <div class="hud-block">
+    <span class="hud-label"><span class="hud-icon">🪣</span> Jerry Cans</span>
+    <span class="hud-val gold" id="cans">80</span>
+  </div>
+  <div id="score-wrap">
+    <span class="hud-label">💧 Water Score</span>
+    <div id="score-bar-bg"><div id="score-bar"></div></div>
+    <span id="score-pct">0%</span>
+  </div>
+  <div class="hud-block">
+    <span class="hud-label">🏠 Households Served</span>
+    <span class="hud-val green" id="served">0 / 0</span>
+  </div>
+  <div id="level-badge">
+    <div id="level-name">Village</div>
+    <div id="level-num">Nyamlell</div>
+  </div>
 </div>
-<div id="crisisbar"><span id="cmsg"></span><button onclick="dismissCrisis()">Repair (10🪣)</button></div>
+
+<!-- MAIN -->
 <div id="main">
-  <div id="bp">
+  <div id="sidebar">
     <h3>Build</h3>
-    <div class="bb" onclick="sel(this,'well')"><span class="bi">🪣</span><span class="bn">Well</span><span class="bc">5🪣</span><span class="bs">+5 pts</span></div>
-    <div class="bb" onclick="sel(this,'borehole')"><span class="bi">⛏️</span><span class="bn">Borehole</span><span class="bc">12🪣</span><span class="bs">+10 pts</span></div>
-    <div class="bb" onclick="sel(this,'tower')"><span class="bi">🗼</span><span class="bn">Tower</span><span class="bc">18🪣</span><span class="bs">+15 pts</span></div>
-    <div class="bb" onclick="sel(this,'filter')"><span class="bi">🔬</span><span class="bn">Filter</span><span class="bc">10🪣</span><span class="bs">+12 pts</span></div>
-    <div class="bb" onclick="sel(this,'pump')"><span class="bi">☀️</span><span class="bn">Solar Pump</span><span class="bc">22🪣</span><span class="bs">+20 pts</span></div>
+    <div class="bcard" id="bb-well" data-type="well" onclick="selectTool('well')">
+      <span class="b-icon">🪣</span>
+      <span class="b-name">Hand-Dug Well</span>
+      <span class="b-cost">5 🪣</span>
+      <span class="b-pts">+5 pts</span>
+    </div>
+    <div class="bcard" id="bb-borehole" data-type="borehole" onclick="selectTool('borehole')">
+      <span class="b-icon">⛏️</span>
+      <span class="b-name">Borehole</span>
+      <span class="b-cost">12 🪣</span>
+      <span class="b-pts">+10 pts</span>
+    </div>
+    <div class="bcard" id="bb-tower" data-type="tower" onclick="selectTool('tower')">
+      <span class="b-icon">🗼</span>
+      <span class="b-name">Water Tower</span>
+      <span class="b-cost">18 🪣</span>
+      <span class="b-pts">+15 pts</span>
+    </div>
+    <div class="bcard" id="bb-filter" data-type="filter" onclick="selectTool('filter')">
+      <span class="b-icon">🔬</span>
+      <span class="b-name">Filter Unit</span>
+      <span class="b-cost">10 🪣</span>
+      <span class="b-pts">+12 pts</span>
+    </div>
+    <div class="bcard" id="bb-solar" data-type="solar" onclick="selectTool('solar')">
+      <span class="b-icon">☀️</span>
+      <span class="b-name">Solar Pump</span>
+      <span class="b-cost">22 🪣</span>
+      <span class="b-pts">+20 pts</span>
+    </div>
     <div class="sep"></div>
-    <div class="bb" onclick="sel(this,'pipe')"><span class="bi">🔩</span><span class="bn">Pipe</span><span class="bc">2🪣</span><span class="bs">+3/tile</span></div>
+    <div class="bcard" id="bb-pipe" data-type="pipe" onclick="selectTool('pipe')">
+      <span class="b-icon">🔩</span>
+      <span class="b-name">Pipe</span>
+      <span class="b-cost">2 🪣</span>
+      <span class="b-pts">+3/tile</span>
+    </div>
     <div class="sep"></div>
-    <div id="db" onclick="sel(this,'demolish')">🗑 Demolish<br><small style="font-size:9px;color:#888">50% refund</small></div>
+    <div id="demolish-btn" onclick="selectTool('demolish')">🗑️ Demolish<br><small>50% refund</small></div>
   </div>
-  <div id="mw">
-    <div id="mt"><span>Tool: <b id="tl">← Pick a building</b></span><span style="margin-left:auto;color:#334d66">Place a source → pipe it to houses 🏠</span></div>
-    <div id="vm"><div id="grid"></div></div>
+
+  <div id="game-area">
+    <canvas id="canvas"></canvas>
   </div>
 </div>
-<div id="iov" class="ov"><div class="card" id="icard"><h2>🌍 Real Impact</h2><div class="stat" id="ist"></div><p id="itx"></p><button onclick="document.getElementById('iov').classList.remove('show')">Keep Building →</button></div></div>
-<div id="wov" class="ov"><div class="card" id="wcard"><h1>💧 100% Water Score!</h1><p>Your village has full clean water security.</p><div class="qt" id="wq"></div><p style="color:#7fb3d3;font-size:13px">charity: water has served 17M+ people — your village mirrors that mission.</p><button onclick="nextLvl()">Next Village →</button></div></div>
+
+<!-- Toolbar -->
+<div id="toolbar">
+  <span id="tool-info">← Select a building to place</span>
+  <span><span class="key-hint">Click</span> place &nbsp;|&nbsp; <span class="key-hint">Pipe</span> connects sources→homes &nbsp;|&nbsp; <span class="key-hint">ESC</span> deselect</span>
+</div>
+
+<!-- Tooltip -->
 <div id="tip"></div>
+
+<!-- Crisis Banner -->
+<div id="crisis">
+  <h4>⚠️ Crisis Event!</h4>
+  <p id="crisis-msg">Drought detected — water sources weakened.</p>
+  <button id="crisis-btn" onclick="dismissCrisis()">Respond (−5 🪣)</button>
+</div>
+
+<!-- Modal -->
+<div id="modal">
+  <div class="modal-box" id="modal-box">
+    <h2 id="modal-title">💧 Milestone Reached!</h2>
+    <p id="modal-body">You've connected 25% of your village to clean water.</p>
+    <div class="modal-stat" id="modal-stat">1,200 people</div>
+    <p style="font-size:11px;color:#7fb3d3;margin-bottom:16px">Data from <span class="cw-logo">charity: water</span> — real communities, real impact.</p>
+    <button class="modal-btn" onclick="closeModal()">Keep Building →</button>
+  </div>
+</div>
+
 <script>
-const C=11,R=9;
-let jc=50,lv=1,tool=null,g=[],crisis=false,th=0,sh=0,done=new Set(),won=false;
-const S={well:{i:'🪣',c:5,s:5,l:'Hand-Dug Well',t:'Basic source. Connect to houses via pipes.'},borehole:{i:'⛏️',c:12,s:10,l:'Borehole',t:'Deeper and more reliable than a well.'},tower:{i:'🗼',c:18,s:15,l:'Water Tower',t:'Pressurises the whole network.'},filter:{i:'🔬',c:10,s:12,l:'Filtration Unit',t:'Purifies water. Required for full score.'},pump:{i:'☀️',c:22,s:20,l:'Solar Pump',t:'Maximum output. Highest score per tile.'},pipe:{i:'🔩',c:2,s:3,l:'Pipe Segment',t:'Carries water from sources to houses.'}};
-const IM=[{p:25,st:'663M',tx:'663 million people lack clean water. Your first builds address the scale of that challenge.'},{p:50,st:'17M+',tx:'charity: water has served 17 million people. You are halfway to your village goal.'},{p:75,st:'6 hrs',tx:'Women walk up to 6 hours daily for water. Every pipe you lay gives that time back.'}];
-const CR=[{m:'Drought — water output reduced.',s:-12},{m:'Contamination — pipe network compromised.',s:-8},{m:'Population Surge — 2 new households added!',h:2}];
-const QT=['"Clean water changes everything." — charity: water','"When a community gets clean water, girls return to school and women reclaim their days."','"One in ten people lacks safe water. Every level you complete helps change that."'];
+// ─── CONFIG ────────────────────────────────────────────────────────────────
+const TILE = 52;
+const COLS = 16, ROWS = 13;
+const BUILDINGS = {
+  well:     {icon:'🪣', name:'Hand-Dug Well', cost:5,  pts:5,  color:'#1b9ce8'},
+  borehole: {icon:'⛏️', name:'Borehole',      cost:12, pts:10, color:'#2ab8e0'},
+  tower:    {icon:'🗼', name:'Water Tower',   cost:18, pts:15, color:'#7b61ff'},
+  filter:   {icon:'🔬', name:'Filter Unit',   cost:10, pts:12, color:'#22c55e'},
+  solar:    {icon:'☀️', name:'Solar Pump',    cost:22, pts:20, color:'#f59e0b'},
+  pipe:     {icon:'🔩', name:'Pipe Segment',  cost:2,  pts:3,  color:'#64748b'},
+};
+const TERRAIN_COLORS = {
+  grass:  ['#1a3d1a','#1f4a1f','#224d22','#1d421d'],
+  dirt:   ['#3d2e1a','#4a381f','#3a2a14'],
+  water:  ['#0d3060','#0f3870','#0e3468'],
+  path:   ['#5c4a2a','#6b5730','#584526'],
+  tree:   ['#1a5c1a','#1d6b1d'],
+  rock:   ['#3d3d3d','#4a4a4a'],
+};
 
-function genLv(v){g=[];won=false;const n=6+(v-1)*2;th=n;sh=0;for(let r=0;r<R;r++){g[r]=[];for(let c=0;c<C;c++)g[r][c]={t:'empty',cn:false};}let p=0,a=0;while(p<n&&a<600){const r=1+Math.floor(Math.random()*(R-2)),c=2+Math.floor(Math.random()*(C-4));if(g[r][c].t==='empty'){g[r][c]={t:'house',cn:false};p++;}a++;}for(let i=0;i<4+v;i++){const r=1+Math.floor(Math.random()*(R-2)),c=Math.floor(Math.random()*C);if(g[r][c].t==='empty')g[r][c]={t:'terrain'};}}
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let cans = 80, score = 0, selectedTool = null, hoverCell = null;
+let isPipeDrawing = false, pipeStart = null;
+let crisisActive = false;
+const grid = {}; // key "col,row" → {type, color, pts}
+const animParticles = [];
+let milestones = {25:false, 50:false, 75:false, 100:false};
 
-index.html
-function sel(el,type){tool=type;document.querySelectorAll('.bb,#db').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');const s=S[type];document.getElementById('tl').textContent=type==='demolish'?'Demolish (50% refund)':(s?s.l+' — '+s.c+'🪣':type);}
+// ─── TERRAIN MAP ────────────────────────────────────────────────────────────
+// Each entry: [col, row, terrainType]
+const terrainMap = {};
+function setTerrain(c,r,t){ terrainMap[`${c},${r}`]=t; }
+function getTerrain(c,r){ return terrainMap[`${c},${r}`]||'grass'; }
 
-function click(r,c){if(!tool)return;const cell=g[r][c];if(tool==='demolish'){if(['empty','house','terrain'].includes(cell.t))return;jc+=Math.floor((S[cell.t]?.c||0)*0.5);g[r][c]={t:'empty',cn:false};calc();draw();hud();return;}if(['house','terrain'].includes(cell.t)||cell.t!=='empty')return;const s=S[tool];if(!s||jc<s.c){flash();return;}jc-=s.c;g[r][c]={t:tool,cn:false};calc();draw();hud();pop(r,c,s.s);mile();}
+// Pre-define terrain features
+const pathCells = [[0,5],[1,5],[2,5],[3,5],[4,5],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[7,0],[7,1],[7,2],[7,3],[7,4],[7,6],[7,7],[7,8],[7,9],[7,10],[7,11],[7,12]];
+const waterCells = [[0,0],[0,1],[0,2],[1,0],[1,1],[2,0]];
+const rockCells = [[15,0],[15,1],[14,0],[15,10],[15,11],[15,12],[14,12]];
+const treeCells = [[3,0],[3,1],[4,0],[11,0],[12,0],[11,1],[13,8],[14,8],[13,9],[4,11],[4,12],[5,12],[0,10],[0,11],[0,12],[1,12]];
+pathCells.forEach(([c,r])=>setTerrain(c,r,'path'));
+waterCells.forEach(([c,r])=>setTerrain(c,r,'water'));
+rockCells.forEach(([c,r])=>setTerrain(c,r,'rock'));
+treeCells.forEach(([c,r])=>setTerrain(c,r,'tree'));
 
-function calc(){const SRC=new Set(['well','borehole','tower','pump','filter']);for(let r=0;r<R;r++)for(let c=0;c<C;c++)g[r][c].cn=false;const q=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(SRC.has(g[r][c].t)){g[r][c].cn=true;q.push([r,c]);}const D=[[-1,0],[1,0],[0,-1],[0,1]];while(q.length){const[r,c]=q.shift();for(const[dr,dc]of D){const nr=r+dr,nc=c+dc;if(nr<0||nr>=R||nc<0||nc>=C||g[nr][nc].cn)continue;const t=g[nr][nc].t;if(t==='pipe'||t==='house'){g[nr][nc].cn=true;q.push([nr,nc]);}}}sh=0;for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(g[r][c].t==='house'&&g[r][c].cn)sh++;}
+// ─── PRE-PLACED BUILDINGS ───────────────────────────────────────────────────
+const HOUSES = [[2,3],[4,3],[6,3],[9,3],[11,3],[13,3],[2,7],[4,7],[6,7],[9,7],[11,7],[13,7],[2,10],[5,10],[9,10],[12,10]];
+const SOURCES = [{c:1,r:5,type:'well'},{c:7,r:5,type:'borehole'},{c:10,r:2,type:'tower'}];
+// Pre-laid pipes
+const PIPES = [[2,5],[3,5],[4,5],[5,5],[6,5],[8,5],[9,5],[10,5],[11,5],[7,3],[7,4],[7,6],[7,7]];
 
-function score(){const hp=th>0?(sh/th)*80:0;const ty=new Set();for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(['well','borehole','tower','filter','pump'].includes(g[r][c].t))ty.add(g[r][c].t);return Math.min(Math.round(hp+Math.min(ty.size*4,20)),100);}
+function initGrid(){
+  HOUSES.forEach(([c,r])=>{ grid[`${c},${r}`]={type:'house',icon:'🏠',color:'#e8a020',pts:0}; });
+  SOURCES.forEach(({c,r,type})=>{
+    const b=BUILDINGS[type];
+    grid[`${c},${r}`]={type,icon:b.icon,color:b.color,pts:b.pts,source:true};
+  });
+  PIPES.forEach(([c,r])=>{ grid[`${c},${r}`]={type:'pipe',icon:'🔩',color:'#64748b',pts:3}; });
+}
 
-function hud(){const p=score();document.getElementById('jd').textContent=jc;document.getElementById('water-bar').style.width=p+'%';document.getElementById('score-pct').textContent=p+'%';document.getElementById('sd').textContent=sh+'/'+th;document.getElementById('ld').textContent=lv;if(p>=100&&!won){won=true;setTimeout(win,500);}}
+// ─── CANVAS ─────────────────────────────────────────────────────────────────
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
 
-function flash(){const j=document.getElementById('jd');j.style.color='#e74c3c';setTimeout(()=>j.style.color='#f5c842',600);}
+function resize(){
+  const ga = document.getElementById('game-area');
+  canvas.width = ga.clientWidth;
+  canvas.height = ga.clientHeight;
+  draw();
+}
+window.addEventListener('resize', resize);
 
-function pop(r,c,pts){const cells=document.querySelectorAll('.cell'),cell=cells[r*C+c];if(!cell)return;const d=document.createElement('div');d.className='sp';d.textContent='+'+pts;cell.appendChild(d);setTimeout(()=>d.remove(),750);}
+// ─── DRAW ───────────────────────────────────────────────────────────────────
+function pickColor(arr, seed){ return arr[seed % arr.length]; }
 
-function mile(){const p=score();for(const im of IM){if(p>=im.p&&!done.has(im.p)){done.add(im.p);setTimeout(()=>{document.getElementById('ist').textContent=im.st;document.getElementById('itx').textContent=im.tx;document.getElementById('iov').classList.add('show');},400);break;}}}
+function drawTile(c, r, hover){
+  const x = c*TILE, y = r*TILE;
+  const t = getTerrain(c,r);
+  const seed = c*31+r*17;
 
-function win(){document.getElementById('wq').textContent=QT[Math.floor(Math.random()*QT.length)];document.getElementById('wov').classList.add('show');}
+  // Base fill
+  let base;
+  if(t==='water') base = pickColor(TERRAIN_COLORS.water, seed);
+  else if(t==='path') base = pickColor(TERRAIN_COLORS.path, seed);
+  else if(t==='rock') base = pickColor(TERRAIN_COLORS.rock, seed);
+  else if(t==='tree') base = pickColor(TERRAIN_COLORS.tree, seed);
+  else if(t==='dirt') base = pickColor(TERRAIN_COLORS.dirt, seed);
+  else base = pickColor(TERRAIN_COLORS.grass, seed);
 
-function nextLvl(){document.getElementById('wov').classList.remove('show');lv++;jc=50+lv*10;done.clear();crisis=false;document.getElementById('crisisbar').style.display='none';document.getElementById('cbadge').style.display='none';genLv(lv);draw();hud();}
+  ctx.fillStyle = hover ? lighten(base, 30) : base;
+  ctx.fillRect(x, y, TILE, TILE);
 
-function trigCrisis(){if(crisis)return;const ev=CR[Math.floor(Math.random()*CR.length)];crisis=true;document.getElementById('cmsg').textContent='⚠️ '+ev.m;document.getElementById('crisisbar').style.display='block';document.getElementById('cbadge').style.display='inline-block';if(ev.h){let a=0;for(let r=1;r<R-1&&a<ev.h;r++)for(let c=2;c<C-2&&a<ev.h;c++)if(g[r][c].t==='empty'){g[r][c]={t:'house',cn:false};th++;a++;}calc();draw();}hud();}
+  // Grid line
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x+.5, y+.5, TILE-1, TILE-1);
 
-function dismissCrisis(){if(jc<10){flash();return;}jc-=10;crisis=false;document.getElementById('crisisbar').style.display='none';document.getElementById('cbadge').style.display='none';calc();draw();hud();}
+  // Terrain detail
+  if(t==='tree'){
+    ctx.font = '18px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('🌳', x+TILE/2, y+TILE/2);
+  } else if(t==='water'){
+    ctx.fillStyle='rgba(30,100,180,0.3)';
+    ctx.fillRect(x,y,TILE,TILE);
+    ctx.font='10px sans-serif'; ctx.fillStyle='rgba(100,180,255,0.5)';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('~', x+TILE/2, y+TILE/2);
+  } else if(t==='rock'){
+    ctx.font='16px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('🪨', x+TILE/2, y+TILE/2);
+  }
+}
 
-function tt(e,r,c){const cell=g[r][c];let tx='';if(cell.t==='house')tx=cell.cn?'🏡 Connected — receiving clean water!':'🏠 Not connected — run a pipe here.';else if(cell.t==='terrain')tx='🪨 Terrain — cannot build here.';else if(cell.t==='empty'&&tool&&S[tool])tx='Place '+S[tool].l+' ('+S[tool].c+' Jerry Cans)';else if(S[cell.t])tx=S[cell.t].l+': '+S[cell.t].t;if(!tx)return;const tp=document.getElementById('tip');tp.textContent=tx;tp.style.display='block';tp.style.left=(e.clientX+14)+'px';tp.style.top=(e.clientY-8)+'px';}
+function lighten(hex, amt){
+  const n=parseInt(hex.slice(1),16);
+  const r=Math.min(255,((n>>16)&255)+amt);
+  const g=Math.min(255,((n>>8)&255)+amt);
+  const b=Math.min(255,(n&255)+amt);
+  return `#${((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}`;
+}
 
-setInterval(()=>{if(!crisis&&Math.random()<0.15)trigCrisis();},22000);
-genLv(lv);draw();hud();
+function drawBuilding(c, r, cell){
+  const x=c*TILE, y=r*TILE;
+  const isHouse = cell.type==='house';
+  const isPipe = cell.type==='pipe';
+  const isSource = cell.source;
+  const isConnected = cell._connected;
+
+  if(isPipe){
+    // Draw pipe as colored line
+    ctx.fillStyle = isConnected ? '#22a8d4' : '#445566';
+    ctx.fillRect(x+TILE/2-4, y+4, 8, TILE-8);
+    ctx.fillRect(x+4, y+TILE/2-4, TILE-8, 8);
+    // Center circle
+    ctx.beginPath(); ctx.arc(x+TILE/2, y+TILE/2, 5, 0, Math.PI*2);
+    ctx.fillStyle = isConnected ? '#33c8f0' : '#556677';
+    ctx.fill();
+    return;
+  }
+
+  // Shadow
+  ctx.fillStyle='rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(x+TILE/2+2, y+TILE-8, 16, 6, 0,0,Math.PI*2); ctx.fill();
+
+  // Building base
+  const grad = ctx.createRadialGradient(x+TILE/2, y+TILE/2, 4, x+TILE/2, y+TILE/2, 22);
+  grad.addColorStop(0, lighten(cell.color, 60));
+  grad.addColorStop(1, cell.color);
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.roundRect(x+8, y+8, TILE-16, TILE-16, 8); ctx.fill();
+
+  // Connected glow
+  if(isConnected || isSource){
+    ctx.strokeStyle = '#00d4ff';
+    ctx.lineWidth = 2;
+    ctx.shadowColor='#00d4ff'; ctx.shadowBlur=8;
+    ctx.beginPath(); ctx.roundRect(x+8, y+8, TILE-16, TILE-16, 8); ctx.stroke();
+    ctx.shadowBlur=0;
+  }
+
+  // Icon
+  ctx.font = isHouse ? '20px serif' : '22px serif';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(cell.icon, x+TILE/2, y+TILE/2);
+
+  // Water drop on connected house
+  if(isHouse && isConnected){
+    ctx.font='10px serif'; ctx.textAlign='right'; ctx.textBaseline='top';
+    ctx.fillText('💧', x+TILE-4, y+2);
+  }
+}
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  for(let r=0;r<ROWS;r++){
+    for(let c=0;c<COLS;c++){
+      const isHover = hoverCell && hoverCell[0]===c && hoverCell[1]===r;
+      drawTile(c,r, isHover);
+      const cell = grid[`${c},${r}`];
+      if(cell) drawBuilding(c, r, cell);
+    }
+  }
+
+  // Preview ghost
+  if(hoverCell && selectedTool && selectedTool !== 'demolish'){
+    const [c,r] = hoverCell;
+    const b = BUILDINGS[selectedTool];
+    if(b){
+      ctx.globalAlpha=0.45;
+      ctx.font='24px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(b.icon, c*TILE+TILE/2, r*TILE+TILE/2);
+      ctx.globalAlpha=1;
+    }
+  }
+
+  // Particles
+  for(let i=animParticles.length-1;i>=0;i--){
+    const p=animParticles[i];
+    p.life--;
+    p.y-=1.5; p.x+=(Math.random()-.5)*0.8;
+    ctx.globalAlpha=p.life/30;
+    ctx.fillStyle=p.color; ctx.font='bold 13px sans-serif';
+    ctx.textAlign='center'; ctx.fillText(p.text, p.x, p.y);
+    ctx.globalAlpha=1;
+    if(p.life<=0) animParticles.splice(i,1);
+  }
+}
+
+// ─── CONNECTIVITY ───────────────────────────────────────────────────────────
+function computeConnectivity(){
+  // BFS from all source tiles through pipes to houses
+  const visited = new Set();
+  const queue = [];
+  Object.entries(grid).forEach(([k,v])=>{
+    if(v.source){ visited.add(k); queue.push(k); }
+    v._connected = false;
+  });
+  while(queue.length){
+    const key=queue.shift();
+    const [c,r]=key.split(',').map(Number);
+    [[0,1],[0,-1],[1,0],[-1,0]].forEach(([dc,dr])=>{
+      const nk=`${c+dc},${r+dr}`;
+      if(!visited.has(nk)){
+        const n=grid[nk];
+        if(n && (n.type==='pipe'||n.type==='house')){
+          visited.add(nk); queue.push(nk); n._connected=true;
+        }
+      }
+    });
+  }
+  // Also mark sources as connected
+  Object.entries(grid).forEach(([k,v])=>{ if(v.source) v._connected=true; });
+}
+
+// ─── SCORE ──────────────────────────────────────────────────────────────────
+function recalc(){
+  computeConnectivity();
+  const houses = Object.values(grid).filter(v=>v.type==='house');
+  const served = houses.filter(v=>v._connected).length;
+  const total = houses.length;
+  const pct = total>0 ? Math.round(served/total*100) : 0;
+  score = pct;
+
+  document.getElementById('served').textContent = `${served} / ${total}`;
+  document.getElementById('score-bar').style.width = pct+'%';
+  document.getElementById('score-pct').textContent = pct+'%';
+
+  updateAffordability();
+  checkMilestones(pct);
+  draw();
+}
+
+function checkMilestones(pct){
+  const msgs = {
+    25: {stat:'1,200 people',body:'You've connected 25% of the village — real progress!'},
+    50: {stat:'3,500 people',body:'Half the village has clean water. Lives are changing.'},
+    75: {stat:'7,000 people',body:'75% served! Communities are thriving.'},
+    100:{stat:'12,400 people',body:'🎉 100% Water Score! The village has full water security!'},
+  };
+  [25,50,75,100].forEach(m=>{
+    if(pct>=m && !milestones[m]){
+      milestones[m]=true;
+      showModal(m===100?'🏆 Village Complete!':'💧 Milestone Reached!', msgs[m].body, msgs[m].stat);
+    }
+  });
+}
+
+// ─── UI HELPERS ─────────────────────────────────────────────────────────────
+function updateAffordability(){
+  Object.keys(BUILDINGS).forEach(type=>{
+    const el = document.getElementById('bb-'+type);
+    if(!el) return;
+    if(BUILDINGS[type].cost > cans) el.classList.add('unafford');
+    else el.classList.remove('unafford');
+  });
+}
+
+function selectTool(type){
+  selectedTool = type;
+  document.querySelectorAll('.bcard, #demolish-btn').forEach(el=>el.classList.remove('sel'));
+  const el = document.getElementById('bb-'+type) || (type==='demolish'?document.getElementById('demolish-btn'):null);
+  if(el) el.classList.add('sel');
+  const names = {...BUILDINGS, demolish:{name:'Demolish — click a building to remove it'}};
+  document.getElementById('tool-info').textContent = '🔧 '+( names[type]?.name || type );
+}
+
+function addParticle(c, r, text, color){
+  animParticles.push({x:c*TILE+TILE/2, y:r*TILE+8, text, color, life:30});
+}
+
+function showModal(title, body, stat){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').textContent=body;
+  document.getElementById('modal-stat').textContent=stat;
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+
+function dismissCrisis(){
+  if(cans<5){alert('Not enough Jerry Cans!'); return;}
+  cans-=5;
+  document.getElementById('cans').textContent=cans;
+  document.getElementById('crisis').classList.remove('show');
+  crisisActive=false;
+  updateAffordability();
+}
+
+// ─── CANVAS INPUT ───────────────────────────────────────────────────────────
+function cellFromEvent(e){
+  const rect=canvas.getBoundingClientRect();
+  const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+  const c=Math.floor(mx/TILE), r=Math.floor(my/TILE);
+  if(c>=0&&c<COLS&&r>=0&&r<ROWS) return [c,r];
+  return null;
+}
+
+canvas.addEventListener('mousemove', e=>{
+  hoverCell = cellFromEvent(e);
+  if(hoverCell){
+    const [c,r]=hoverCell;
+    const cell=grid[`${c},${r}`];
+    const tip=document.getElementById('tip');
+    if(cell){
+      const b=BUILDINGS[cell.type];
+      tip.innerHTML = cell.type==='house'
+        ? (cell._connected?'<b>🏠 Household</b><br>✅ Connected to clean water':'<b>🏠 Household</b><br>❌ No water connection')
+        : `<b>${cell.icon} ${b?.name||cell.type}</b><br>${cell._connected?'✅ Active':'⚠️ Needs pipe connection'}`;
+      tip.style.display='block';
+      tip.style.left=(e.clientX+12)+'px';
+      tip.style.top=(e.clientY-10)+'px';
+    } else {
+      tip.style.display='none';
+    }
+  }
+  draw();
+});
+
+canvas.addEventListener('mouseleave',()=>{ hoverCell=null; document.getElementById('tip').style.display='none'; draw(); });
+
+canvas.addEventListener('click', e=>{
+  const cell_pos = cellFromEvent(e);
+  if(!cell_pos||!selectedTool) return;
+  const [c,r]=cell_pos;
+  const key=`${c},${r}`;
+  const existing=grid[key];
+
+  if(selectedTool==='demolish'){
+    if(existing && existing.type!=='house'){
+      const refund=Math.ceil((BUILDINGS[existing.type]?.cost||0)*0.5);
+      cans+=refund;
+      document.getElementById('cans').textContent=cans;
+      delete grid[key];
+      addParticle(c,r,`+${refund}🪣`,'#ffd700');
+      recalc();
+    }
+    return;
+  }
+
+  const b=BUILDINGS[selectedTool];
+  if(!b||cans<b.cost){
+    if(cans<b.cost){ addParticle(c,r,'Not enough 🪣','#ff6b6b'); draw(); }
+    return;
+  }
+  if(existing && existing.type!=='grass'){ return; }
+  if(getTerrain(c,r)==='water'||getTerrain(c,r)==='rock'){ return; }
+
+  grid[key]={type:selectedTool,icon:b.icon,color:b.color,pts:b.pts,source:['well','borehole','tower','filter','solar'].includes(selectedTool)};
+  cans-=b.cost;
+  document.getElementById('cans').textContent=cans;
+  addParticle(c,r,`+${b.pts}pts`,'#22e58a');
+  recalc();
+});
+
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ selectedTool=null; document.querySelectorAll('.bcard,#demolish-btn').forEach(el=>el.classList.remove('sel')); document.getElementById('tool-info').textContent='← Select a building to place'; draw(); }});
+
+// ─── CRISIS EVENTS ──────────────────────────────────────────────────────────
+function triggerCrisis(){
+  if(crisisActive) return;
+  crisisActive=true;
+  const events=[
+    {msg:'Drought detected — water sources weakened. Respond to restore full output.'},
+    {msg:'Contamination alert! Filtration units needed. Respond to clear the threat.'},
+    {msg:'Population surge — 4 new households need water access. Respond to stabilize.'},
+  ];
+  const ev=events[Math.floor(Math.random()*events.length)];
+  document.getElementById('crisis-msg').textContent=ev.msg;
+  document.getElementById('crisis').classList.add('show');
+}
+setTimeout(triggerCrisis, 18000);
+
+// ─── INIT ───────────────────────────────────────────────────────────────────
+initGrid();
+resize();
+recalc();
+setInterval(draw, 100);
 </script>
 </body>
 </html>
