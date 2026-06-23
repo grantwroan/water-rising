@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water Rising</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#0a1628;color:#e8f4fd;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+#hud{display:flex;align-items:center;justify-content:space-between;background:#0d2240;border-bottom:2px solid #1e4d8c;padding:10px 16px;gap:12px;flex-shrink:0}
+.hb{display:flex;flex-direction:column;align-items:center;gap:2px}
+.hl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#7fb3d3;font-weight:600}
+.hv{font-size:20px;font-weight:700;color:#fff}
+#water-bar-wrap{width:180px;height:14px;background:#0a1e38;border-radius:7px;overflow:hidden;border:1px solid #1e4d8c}
+#water-bar{height:100%;background:linear-gradient(90deg,#1b9ce8,#00d4ff);border-radius:7px;transition:width .4s;width:0%}
+#score-pct{font-size:13px;font-weight:700;color:#00d4ff;margin-top:3px}
+#cbadge{background:#c0392b;color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;display:none}
+#main{display:flex;flex:1;overflow:hidden}
+#bp{width:130px;background:#0d2240;border-right:2px solid #1e4d8c;display:flex;flex-direction:column;padding:10px 8px;gap:6px;overflow-y:auto;flex-shrink:0}
+#bp h3{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#7fb3d3;margin-bottom:4px;text-align:center}
+.bb{cursor:pointer;background:#102d52;border:2px solid #1e4d8c;border-radius:8px;padding:8px 4px;text-align:center;transition:all .15s;user-select:none}
+.bb:hover{background:#1a4a80;border-color:#3a8fd4}
+.bb.sel{background:#1a4a80;border-color:#00d4ff;box-shadow:0 0 8px #00d4ff55}
+.bi{font-size:22px;display:block}
+.bn{font-size:10px;font-weight:600;color:#a8cce8;margin-top:3px}
+.bc{font-size:10px;color:#f5c842}
+.bs{font-size:9px;color:#00d4ff}
+.sep{height:1px;background:#1e4d8c;margin:4px 0}
+#db{cursor:pointer;background:#2d1010;border:2px solid #7c2222;border-radius:8px;padding:6px 4px;text-align:center;font-size:11px;color:#e07070;font-weight:600;transition:all .15s}
+#db:hover,#db.sel{background:#4a1010;border-color:#e05050;color:#ff8080}
+#mw{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#mt{display:flex;align-items:center;gap:10px;padding:6px 12px;background:#0a1e38;border-bottom:1px solid #1e4d8c;font-size:12px;color:#7fb3d3}
+#vm{flex:1;overflow:auto;padding:16px;display:flex;align-items:flex-start;justify-content:center}
+#grid{display:grid;gap:3px}
+.cell{width:52px;height:52px;border-radius:6px;border:1px solid #1e3d6e;background:#0f2847;display:flex;align-items:center;justify-content:center;font-size:20px;transition:background .15s;position:relative;cursor:pointer}
+.cell:hover{background:#1a3f6e;border-color:#3a7abf}
+.cell.house{background:#0f3520;border-color:#1a6b3a}
+.cell.house.conn{background:#0f5530;border-color:#00c853}
+.cell.pipe{background:#0d2e50;border-color:#1b6ea8}
+.cell.well{background:#0a2e5e;border-color:#1b5ea8}
+.cell.borehole{background:#0a253a;border-color:#0d6e8a}
+.cell.tower{background:#1a1a2e;border-color:#4a3aab}
+.cell.filter{background:#1a2e0a;border-color:#4a8a1a}
+.cell.pump{background:#2e1a0a;border-color:#8a5a1a}
+.cell.terrain{background:#071828;border-color:#0d2540;cursor:default}
+.sp{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:#00d4ff;pointer-events:none;animation:pu .7s ease forwards}
+@keyframes pu{0%{opacity:1;transform:translateX(-50%) translateY(0)}to{opacity:0;transform:translateX(-50%) translateY(-22px)}}
+#crisisbar{background:#7c1a1a;color:#fff;font-size:13px;font-weight:600;padding:7px 16px;text-align:center;display:none;border-bottom:2px solid #c0392b;flex-shrink:0}
+#crisisbar button{margin-left:12px;background:#c0392b;border:none;color:#fff;padding:3px 10px;border-radius:4px;cursor:pointer;font-size:12px}
+.ov{position:fixed;inset:0;background:#000000aa;display:none;align-items:center;justify-content:center;z-index:100}
+.ov.show{display:flex}
+.card{border-radius:14px;padding:32px;max-width:440px;width:90%;text-align:center;animation:fi .3s ease}
+@keyframes fi{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+#icard{background:#0d2240;border:2px solid #00d4ff}
+#icard h2{color:#00d4ff;font-size:22px;margin-bottom:12px}
+#icard p{line-height:1.6;color:#c8e4f8;font-size:15px}
+#icard .stat{color:#f5c842;font-size:28px;font-weight:700;margin:16px 0}
+#wcard{background:#0d3520;border:2px solid #00c853}
+#wcard h1{color:#00c853;font-size:26px;margin-bottom:10px}
+#wcard p{color:#c8f0d8;font-size:15px;line-height:1.6;margin-bottom:8px}
+#wcard .qt{color:#f5c842;font-style:italic;margin:14px 0;font-size:14px}
+.card button{margin-top:20px;border:none;padding:10px 28px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:600}
+#icard button{background:#1b9ce8;color:#fff}
+#wcard button{background:#00c853;color:#0a1628}
+#tip{position:fixed;background:#0d2e50;border:1px solid #1e6ea8;border-radius:6px;padding:6px 10px;font-size:12px;pointer-events:none;display:none;z-index:50;max-width:200px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="hud">
+  <div class="hb"><span class="hl">🪣 Jerry Cans</span><span class="hv" style="color:#f5c842" id="jd">50</span></div>
+  <div class="hb"><span class="hl">💧 Water Score</span><div id="water-bar-wrap"><div id="water-bar"></div></div><span id="score-pct">0%</span></div>
+  <div class="hb"><span class="hl">🏠 Served</span><span class="hv" id="sd">0/0</span></div>
+  <div class="hb"><span class="hl">⚡ Level</span><span class="hv" id="ld">1</span></div>
+  <div id="cbadge">⚠️ CRISIS</div>
+</div>
+<div id="crisisbar"><span id="cmsg"></span><button onclick="dismissCrisis()">Repair (10🪣)</button></div>
+<div id="main">
+  <div id="bp">
+    <h3>Build</h3>
+    <div class="bb" onclick="sel(this,'well')"><span class="bi">🪣</span><span class="bn">Well</span><span class="bc">5🪣</span><span class="bs">+5 pts</span></div>
+    <div class="bb" onclick="sel(this,'borehole')"><span class="bi">⛏️</span><span class="bn">Borehole</span><span class="bc">12🪣</span><span class="bs">+10 pts</span></div>
+    <div class="bb" onclick="sel(this,'tower')"><span class="bi">🗼</span><span class="bn">Tower</span><span class="bc">18🪣</span><span class="bs">+15 pts</span></div>
+    <div class="bb" onclick="sel(this,'filter')"><span class="bi">🔬</span><span class="bn">Filter</span><span class="bc">10🪣</span><span class="bs">+12 pts</span></div>
+    <div class="bb" onclick="sel(this,'pump')"><span class="bi">☀️</span><span class="bn">Solar Pump</span><span class="bc">22🪣</span><span class="bs">+20 pts</span></div>
+    <div class="sep"></div>
+    <div class="bb" onclick="sel(this,'pipe')"><span class="bi">🔩</span><span class="bn">Pipe</span><span class="bc">2🪣</span><span class="bs">+3/tile</span></div>
+    <div class="sep"></div>
+    <div id="db" onclick="sel(this,'demolish')">🗑 Demolish<br><small style="font-size:9px;color:#888">50% refund</small></div>
+  </div>
+  <div id="mw">
+    <div id="mt"><span>Tool: <b id="tl">← Pick a building</b></span><span style="margin-left:auto;color:#334d66">Place a source → pipe it to houses 🏠</span></div>
+    <div id="vm"><div id="grid"></div></div>
+  </div>
+</div>
+<div id="iov" class="ov"><div class="card" id="icard"><h2>🌍 Real Impact</h2><div class="stat" id="ist"></div><p id="itx"></p><button onclick="document.getElementById('iov').classList.remove('show')">Keep Building →</button></div></div>
+<div id="wov" class="ov"><div class="card" id="wcard"><h1>💧 100% Water Score!</h1><p>Your village has full clean water security.</p><div class="qt" id="wq"></div><p style="color:#7fb3d3;font-size:13px">charity: water has served 17M+ people — your village mirrors that mission.</p><button onclick="nextLvl()">Next Village →</button></div></div>
+<div id="tip"></div>
+<script>
+const C=11,R=9;
+let jc=50,lv=1,tool=null,g=[],crisis=false,th=0,sh=0,done=new Set(),won=false;
+const S={well:{i:'🪣',c:5,s:5,l:'Hand-Dug Well',t:'Basic source. Connect to houses via pipes.'},borehole:{i:'⛏️',c:12,s:10,l:'Borehole',t:'Deeper and more reliable than a well.'},tower:{i:'🗼',c:18,s:15,l:'Water Tower',t:'Pressurises the whole network.'},filter:{i:'🔬',c:10,s:12,l:'Filtration Unit',t:'Purifies water. Required for full score.'},pump:{i:'☀️',c:22,s:20,l:'Solar Pump',t:'Maximum output. Highest score per tile.'},pipe:{i:'🔩',c:2,s:3,l:'Pipe Segment',t:'Carries water from sources to houses.'}};
+const IM=[{p:25,st:'663M',tx:'663 million people lack clean water. Your first builds address the scale of that challenge.'},{p:50,st:'17M+',tx:'charity: water has served 17 million people. You are halfway to your village goal.'},{p:75,st:'6 hrs',tx:'Women walk up to 6 hours daily for water. Every pipe you lay gives that time back.'}];
+const CR=[{m:'Drought — water output reduced.',s:-12},{m:'Contamination — pipe network compromised.',s:-8},{m:'Population Surge — 2 new households added!',h:2}];
+const QT=['"Clean water changes everything." — charity: water','"When a community gets clean water, girls return to school and women reclaim their days."','"One in ten people lacks safe water. Every level you complete helps change that."'];
+
+function genLv(v){g=[];won=false;const n=6+(v-1)*2;th=n;sh=0;for(let r=0;r<R;r++){g[r]=[];for(let c=0;c<C;c++)g[r][c]={t:'empty',cn:false};}let p=0,a=0;while(p<n&&a<600){const r=1+Math.floor(Math.random()*(R-2)),c=2+Math.floor(Math.random()*(C-4));if(g[r][c].t==='empty'){g[r][c]={t:'house',cn:false};p++;}a++;}for(let i=0;i<4+v;i++){const r=1+Math.floor(Math.random()*(R-2)),c=Math.floor(Math.random()*C);if(g[r][c].t==='empty')g[r][c]={t:'terrain'};}}
+
+index.html
+function sel(el,type){tool=type;document.querySelectorAll('.bb,#db').forEach(b=>b.classList.remove('sel'));el.classList.add('sel');const s=S[type];document.getElementById('tl').textContent=type==='demolish'?'Demolish (50% refund)':(s?s.l+' — '+s.c+'🪣':type);}
+
+function click(r,c){if(!tool)return;const cell=g[r][c];if(tool==='demolish'){if(['empty','house','terrain'].includes(cell.t))return;jc+=Math.floor((S[cell.t]?.c||0)*0.5);g[r][c]={t:'empty',cn:false};calc();draw();hud();return;}if(['house','terrain'].includes(cell.t)||cell.t!=='empty')return;const s=S[tool];if(!s||jc<s.c){flash();return;}jc-=s.c;g[r][c]={t:tool,cn:false};calc();draw();hud();pop(r,c,s.s);mile();}
+
+function calc(){const SRC=new Set(['well','borehole','tower','pump','filter']);for(let r=0;r<R;r++)for(let c=0;c<C;c++)g[r][c].cn=false;const q=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(SRC.has(g[r][c].t)){g[r][c].cn=true;q.push([r,c]);}const D=[[-1,0],[1,0],[0,-1],[0,1]];while(q.length){const[r,c]=q.shift();for(const[dr,dc]of D){const nr=r+dr,nc=c+dc;if(nr<0||nr>=R||nc<0||nc>=C||g[nr][nc].cn)continue;const t=g[nr][nc].t;if(t==='pipe'||t==='house'){g[nr][nc].cn=true;q.push([nr,nc]);}}}sh=0;for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(g[r][c].t==='house'&&g[r][c].cn)sh++;}
+
+function score(){const hp=th>0?(sh/th)*80:0;const ty=new Set();for(let r=0;r<R;r++)for(let c=0;c<C;c++)if(['well','borehole','tower','filter','pump'].includes(g[r][c].t))ty.add(g[r][c].t);return Math.min(Math.round(hp+Math.min(ty.size*4,20)),100);}
+
+function hud(){const p=score();document.getElementById('jd').textContent=jc;document.getElementById('water-bar').style.width=p+'%';document.getElementById('score-pct').textContent=p+'%';document.getElementById('sd').textContent=sh+'/'+th;document.getElementById('ld').textContent=lv;if(p>=100&&!won){won=true;setTimeout(win,500);}}
+
+function flash(){const j=document.getElementById('jd');j.style.color='#e74c3c';setTimeout(()=>j.style.color='#f5c842',600);}
+
+function pop(r,c,pts){const cells=document.querySelectorAll('.cell'),cell=cells[r*C+c];if(!cell)return;const d=document.createElement('div');d.className='sp';d.textContent='+'+pts;cell.appendChild(d);setTimeout(()=>d.remove(),750);}
+
+function mile(){const p=score();for(const im of IM){if(p>=im.p&&!done.has(im.p)){done.add(im.p);setTimeout(()=>{document.getElementById('ist').textContent=im.st;document.getElementById('itx').textContent=im.tx;document.getElementById('iov').classList.add('show');},400);break;}}}
+
+function win(){document.getElementById('wq').textContent=QT[Math.floor(Math.random()*QT.length)];document.getElementById('wov').classList.add('show');}
+
+function nextLvl(){document.getElementById('wov').classList.remove('show');lv++;jc=50+lv*10;done.clear();crisis=false;document.getElementById('crisisbar').style.display='none';document.getElementById('cbadge').style.display='none';genLv(lv);draw();hud();}
+
+function trigCrisis(){if(crisis)return;const ev=CR[Math.floor(Math.random()*CR.length)];crisis=true;document.getElementById('cmsg').textContent='⚠️ '+ev.m;document.getElementById('crisisbar').style.display='block';document.getElementById('cbadge').style.display='inline-block';if(ev.h){let a=0;for(let r=1;r<R-1&&a<ev.h;r++)for(let c=2;c<C-2&&a<ev.h;c++)if(g[r][c].t==='empty'){g[r][c]={t:'house',cn:false};th++;a++;}calc();draw();}hud();}
+
+function dismissCrisis(){if(jc<10){flash();return;}jc-=10;crisis=false;document.getElementById('crisisbar').style.display='none';document.getElementById('cbadge').style.display='none';calc();draw();hud();}
+
+function tt(e,r,c){const cell=g[r][c];let tx='';if(cell.t==='house')tx=cell.cn?'🏡 Connected — receiving clean water!':'🏠 Not connected — run a pipe here.';else if(cell.t==='terrain')tx='🪨 Terrain — cannot build here.';else if(cell.t==='empty'&&tool&&S[tool])tx='Place '+S[tool].l+' ('+S[tool].c+' Jerry Cans)';else if(S[cell.t])tx=S[cell.t].l+': '+S[cell.t].t;if(!tx)return;const tp=document.getElementById('tip');tp.textContent=tx;tp.style.display='block';tp.style.left=(e.clientX+14)+'px';tp.style.top=(e.clientY-8)+'px';}
+
+setInterval(()=>{if(!crisis&&Math.random()<0.15)trigCrisis();},22000);
+genLv(lv);draw();hud();
+</script>
+</body>
+</html>
