@@ -7,19 +7,19 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Segoe UI",system-ui,sans-serif;background:#0a1628;color:#e8f4fd;height:100vh;overflow:hidden;display:flex;flex-direction:column}
-#hud{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0d2140,#0a1f3a);border-bottom:2px solid #1e4d8c;padding:8px 20px;gap:16px;flex-shrink:0;box-shadow:0 2px 12px rgba(0,0,0,0.5)}
+#hud{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0d2140,#0a1f3a);border-bottom:2px solid #1e4d8c;padding:8px 20px;gap:16px;flex-shrink:0;box-shadow:0 2px 12px rgba(0,0,0,0.5);flex-wrap:wrap}
 .hud-block{display:flex;flex-direction:column;align-items:center;gap:2px}
 .hud-label{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#7fb3d3;font-weight:600}
 .hud-val{font-size:22px;font-weight:800;color:#fff;line-height:1}
-.hud-val.gold{color:#ffd700}
-.hud-val.green{color:#22e58a}
-#score-wrap{flex:1;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.hud-val.gold{color:#FFC907}
+.hud-val.green{color:#4FCB53}
+#score-wrap{flex:1;max-width:340px;min-width:140px;display:flex;flex-direction:column;align-items:center;gap:4px}
 #score-bar-bg{width:100%;height:16px;background:#0a1628;border-radius:10px;border:1px solid #1e4d8c;overflow:hidden}
-#score-bar{height:100%;background:linear-gradient(90deg,#1b9ce8,#00d4ff,#22e58a);border-radius:10px;transition:width .5s ease;width:0%}
+#score-bar{height:100%;background:linear-gradient(90deg,#2E9DF7,#00d4ff,#4FCB53);border-radius:10px;transition:width .5s ease;width:0%}
 #score-pct{font-size:13px;font-weight:700;color:#00d4ff}
 #level-badge{background:linear-gradient(135deg,#1b4f8a,#0d2a5e);border:1px solid #2a7bc8;border-radius:8px;padding:4px 14px;text-align:center}
 #level-name{font-size:9px;color:#7fb3d3;text-transform:uppercase;letter-spacing:.1em}
-#level-num{font-size:18px;font-weight:800;color:#ffd700}
+#level-num{font-size:18px;font-weight:800;color:#FFC907}
 #main{display:flex;flex:1;overflow:hidden}
 #sidebar{width:148px;background:linear-gradient(180deg,#0d2140,#091828);border-right:2px solid #1e4d8c;display:flex;flex-direction:column;padding:8px 6px;gap:4px;overflow-y:auto;flex-shrink:0}
 #sidebar h3{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#7fb3d3;text-align:center;padding:4px 0 2px;border-bottom:1px solid #1e4d8c;margin-bottom:2px}
@@ -29,14 +29,16 @@ body{font-family:"Segoe UI",system-ui,sans-serif;background:#0a1628;color:#e8f4f
 .bcard.unafford{opacity:.45;cursor:not-allowed}
 .b-icon{font-size:22px;display:block;margin-bottom:2px}
 .b-name{font-size:10px;font-weight:700;color:#d0eaff;display:block}
-.b-cost{font-size:9px;color:#ffd700;margin-top:1px;display:block}
-.b-pts{font-size:9px;color:#22e58a;display:block}
+.b-cost{font-size:9px;color:#FFC907;margin-top:1px;display:block}
+.b-pts{font-size:9px;color:#4FCB53;display:block}
 .sep{height:1px;background:#1e4d8c;margin:2px 0}
 #demolish-btn{background:linear-gradient(135deg,#5c1010,#3d0a0a);border:1.5px solid #8b2020;border-radius:8px;padding:6px 4px;cursor:pointer;text-align:center;color:#ff6b6b;font-size:10px;font-weight:700;transition:all .15s;margin-top:2px}
 #demolish-btn:hover{background:linear-gradient(135deg,#7a1515,#5c0f0f);border-color:#cc3333}
 #demolish-btn.sel{background:linear-gradient(135deg,#8b1a1a,#6b1010);border-color:#ff4444;box-shadow:0 0 10px rgba(255,68,68,.4)}
-#game-area{flex:1;position:relative;overflow:hidden;background:#0a1f0a}
-#canvas{position:absolute;top:0;left:0;cursor:crosshair}
+#reset-btn{background:linear-gradient(135deg,#0d3d5c,#082a40);border:1.5px solid #1e6d9c;border-radius:8px;padding:6px 4px;cursor:pointer;text-align:center;color:#7fd3ff;font-size:10px;font-weight:700;transition:all .15s;margin-top:2px}
+#reset-btn:hover{background:linear-gradient(135deg,#12507a,#0a3a58);border-color:#2a9bd4}
+#game-area{flex:1;position:relative;overflow:hidden;background:#0a1f0a;display:flex;align-items:center;justify-content:center}
+#canvas{cursor:crosshair}
 #tip{position:fixed;background:rgba(10,22,40,.95);border:1px solid #2a7bc8;border-radius:6px;padding:6px 10px;font-size:11px;color:#d0eaff;pointer-events:none;display:none;z-index:100;max-width:180px;line-height:1.4}
 #toolbar{height:32px;background:#071828;border-top:1px solid #1e4d8c;display:flex;align-items:center;padding:0 12px;gap:16px;font-size:11px;color:#7fb3d3;flex-shrink:0}
 #tool-info{flex:1}
@@ -46,46 +48,60 @@ body{font-family:"Segoe UI",system-ui,sans-serif;background:#0a1628;color:#e8f4f
 .modal-box{background:linear-gradient(135deg,#0d2140,#091828);border:2px solid #2a7bc8;border-radius:16px;padding:28px;max-width:460px;width:90%;text-align:center}
 .modal-box h2{font-size:22px;color:#00d4ff;margin-bottom:8px}
 .modal-box p{font-size:13px;color:#acd4ef;line-height:1.6;margin-bottom:16px}
-.modal-stat{font-size:28px;font-weight:800;color:#22e58a;margin:8px 0}
+.modal-stat{font-size:28px;font-weight:800;color:#4FCB53;margin:8px 0}
 .modal-btn{background:linear-gradient(135deg,#1b6fa8,#0d4a7a);border:1px solid #2a7bc8;color:#fff;border-radius:8px;padding:10px 24px;font-size:13px;font-weight:700;cursor:pointer}
-.cw-logo{color:#ffd700;font-weight:800}
+.cw-logo{color:#FFC907;font-weight:800}
 #crisis{position:fixed;top:70px;right:16px;background:linear-gradient(135deg,#3d0a0a,#5c1010);border:2px solid #cc3333;border-radius:10px;padding:12px 16px;max-width:220px;display:none;z-index:150}
 #crisis.show{display:block}
 #crisis h4{color:#ff6b6b;font-size:13px;margin-bottom:4px}
 #crisis p{font-size:11px;color:#ffaaaa;line-height:1.4;margin-bottom:8px}
 #crisis-btn{background:#8b2020;border:1px solid #cc3333;color:#fff;border-radius:6px;padding:6px 14px;font-size:11px;cursor:pointer;font-weight:700}
+#confetti-container{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden}
+@keyframes confetti-fall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:.3}}
+@media (max-width:700px){
+#main{flex-direction:column}
+#sidebar{flex-direction:row;width:100%;height:auto;max-height:96px;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:2px solid #1e4d8c;padding:6px 4px}
+#sidebar h3{display:none}
+.bcard,#demolish-btn,#reset-btn{flex:0 0 74px;margin-top:0}
+.sep{display:none}
+#hud{padding:8px 10px;gap:8px}
+.hud-val{font-size:18px}
+#game-area{width:100%}
+}
 </style>
 </head>
 <body>
 <div id="hud">
-  <div class="hud-block"><span class="hud-label">&#x1FAA3; Jerry Cans</span><span class="hud-val gold" id="cans">80</span></div>
-  <div id="score-wrap"><span class="hud-label">&#x1F4A7; Water Score</span><div id="score-bar-bg"><div id="score-bar"></div></div><span id="score-pct">0%</span></div>
-  <div class="hud-block"><span class="hud-label">&#x1F3E0; Households Served</span><span class="hud-val green" id="served">0 / 0</span></div>
-  <div id="level-badge"><div id="level-name">Village</div><div id="level-num">Nyamlell</div></div>
+<div class="hud-block"><span class="hud-label">🪣 Jerry Cans</span><span class="hud-val gold" id="cans">80</span></div>
+<div id="score-wrap"><span class="hud-label">💧 Water Score</span><div id="score-bar-bg"><div id="score-bar"></div></div><span id="score-pct">0%</span></div>
+<div class="hud-block"><span class="hud-label">🏠 Households Served</span><span class="hud-val green" id="served">0 / 0</span></div>
+<div id="level-badge"><div id="level-name">Village</div><div id="level-num">Nyamlell</div></div>
 </div>
 <div id="main">
-  <div id="sidebar">
-    <h3>Build</h3>
-    <div class="bcard" id="bb-well" onclick="selectTool('well')"><span class="b-icon">&#x1FAA3;</span><span class="b-name">Hand-Dug Well</span><span class="b-cost">5 cans</span><span class="b-pts">+5 pts</span></div>
-    <div class="bcard" id="bb-borehole" onclick="selectTool('borehole')"><span class="b-icon">&#x26CF;&#xFE0F;</span><span class="b-name">Borehole</span><span class="b-cost">12 cans</span><span class="b-pts">+10 pts</span></div>
-    <div class="bcard" id="bb-tower" onclick="selectTool('tower')"><span class="b-icon">&#x1F5FC;</span><span class="b-name">Water Tower</span><span class="b-cost">18 cans</span><span class="b-pts">+15 pts</span></div>
-    <div class="bcard" id="bb-filter" onclick="selectTool('filter')"><span class="b-icon">&#x1F52C;</span><span class="b-name">Filter Unit</span><span class="b-cost">10 cans</span><span class="b-pts">+12 pts</span></div>
-    <div class="bcard" id="bb-solar" onclick="selectTool('solar')"><span class="b-icon">&#x2600;&#xFE0F;</span><span class="b-name">Solar Pump</span><span class="b-cost">22 cans</span><span class="b-pts">+20 pts</span></div>
-    <div class="sep"></div>
-    <div class="bcard" id="bb-pipe" onclick="selectTool('pipe')"><span class="b-icon">&#x1F529;</span><span class="b-name">Pipe</span><span class="b-cost">2 cans</span><span class="b-pts">+3/tile</span></div>
-    <div class="sep"></div>
-    <div id="demolish-btn" onclick="selectTool('demolish')">&#x1F5D1;&#xFE0F; Demolish<br><small>50% refund</small></div>
-  </div>
-  <div id="game-area"><canvas id="canvas"></canvas></div>
+<div id="sidebar">
+<h3>Build</h3>
+<div class="bcard" id="bb-well" onclick="selectTool('well')"><span class="b-icon">🪣</span><span class="b-name">Hand-Dug Well</span><span class="b-cost">5 cans</span><span class="b-pts">+5 pts</span></div>
+<div class="bcard" id="bb-borehole" onclick="selectTool('borehole')"><span class="b-icon">⛏️</span><span class="b-name">Borehole</span><span class="b-cost">12 cans</span><span class="b-pts">+10 pts</span></div>
+<div class="bcard" id="bb-tower" onclick="selectTool('tower')"><span class="b-icon">🗼</span><span class="b-name">Water Tower</span><span class="b-cost">18 cans</span><span class="b-pts">+15 pts</span></div>
+<div class="bcard" id="bb-filter" onclick="selectTool('filter')"><span class="b-icon">🔬</span><span class="b-name">Filter Unit</span><span class="b-cost">10 cans</span><span class="b-pts">+12 pts</span></div>
+<div class="bcard" id="bb-solar" onclick="selectTool('solar')"><span class="b-icon">☀️</span><span class="b-name">Solar Pump</span><span class="b-cost">22 cans</span><span class="b-pts">+20 pts</span></div>
+<div class="sep"></div>
+<div class="bcard" id="bb-pipe" onclick="selectTool('pipe')"><span class="b-icon">🔩</span><span class="b-name">Pipe</span><span class="b-cost">2 cans</span><span class="b-pts">+3/tile</span></div>
+<div class="sep"></div>
+<div id="demolish-btn" onclick="selectTool('demolish')">🗑️ Demolish<br><small>50% refund</small></div>
+<div id="reset-btn" onclick="resetGame()">🔄 Reset Village<br><small>start over</small></div>
+</div>
+<div id="game-area"><canvas id="canvas"></canvas></div>
 </div>
 <div id="toolbar"><span id="tool-info">Select a building to place</span><span><span class="key-hint">Click</span> to place &nbsp;|&nbsp; <span class="key-hint">Pipe</span> connects sources to homes &nbsp;|&nbsp; <span class="key-hint">ESC</span> deselect</span></div>
 <div id="tip"></div>
 <div id="crisis"><h4>Warning! Crisis Event!</h4><p id="crisis-msg">Drought detected.</p><button id="crisis-btn" onclick="dismissCrisis()">Respond (-5 cans)</button></div>
 <div id="modal"><div class="modal-box"><h2 id="modal-title">Milestone Reached!</h2><p id="modal-body">You connected 25% of the village.</p><div class="modal-stat" id="modal-stat">1,200 people</div><p style="font-size:11px;color:#7fb3d3;margin-bottom:16px">Data from <span class="cw-logo">charity: water</span></p><button class="modal-btn" onclick="closeModal()">Keep Building</button></div></div>
+<div id="confetti-container"></div>
 <script>
-var TILE=52,COLS=16,ROWS=13;
+var TILE=52,COLS=16,ROWS=13,MINTILE=22;
 var BUILDINGS={well:{icon:"W",name:"Hand-Dug Well",cost:5,pts:5,color:"#1b9ce8"},borehole:{icon:"B",name:"Borehole",cost:12,pts:10,color:"#2ab8e0"},tower:{icon:"T",name:"Water Tower",cost:18,pts:15,color:"#7b61ff"},filter:{icon:"F",name:"Filter Unit",cost:10,pts:12,color:"#22c55e"},solar:{icon:"S",name:"Solar Pump",cost:22,pts:20,color:"#f59e0b"},pipe:{icon:"P",name:"Pipe Segment",cost:2,pts:3,color:"#64748b"}};
-var cans=80,score=0,selectedTool=null,hoverCell=null,crisisActive=false;
+var cans=80,score=0,selectedTool=null,hoverCell=null,crisisActive=false,crisisPenaltyTimer=null;
 var grid={};
 var animParticles=[];
 var milestones={25:false,50:false,75:false,100:false};
@@ -104,17 +120,20 @@ var HOUSES=[[2,3],[4,3],[6,3],[9,3],[11,3],[13,3],[2,7],[4,7],[6,7],[9,7],[11,7]
 var SOURCES=[{c:1,r:5,type:"well"},{c:7,r:5,type:"borehole"},{c:10,r:2,type:"tower"}];
 var PIPES=[[2,5],[3,5],[4,5],[5,5],[6,5],[8,5],[9,5],[10,5],[11,5],[7,3],[7,4],[7,6],[7,7]];
 function initGrid(){
-  HOUSES.forEach(function(h){grid[h[0]+","+h[1]]={type:"house",icon:"house",color:"#e8a020",pts:0};});
-  SOURCES.forEach(function(s){var b=BUILDINGS[s.type];grid[s.c+","+s.r]={type:s.type,icon:s.type,color:b.color,pts:b.pts,source:true};});
-  PIPES.forEach(function(p){grid[p[0]+","+p[1]]={type:"pipe",icon:"pipe",color:"#64748b",pts:3};});
+grid={};
+HOUSES.forEach(function(h){grid[h[0]+","+h[1]]={type:"house",icon:"house",color:"#e8a020",pts:0};});
+SOURCES.forEach(function(s){var b=BUILDINGS[s.type];grid[s.c+","+s.r]={type:s.type,icon:s.type,color:b.color,pts:b.pts,source:true};});
+PIPES.forEach(function(p){grid[p[0]+","+p[1]]={type:"pipe",icon:"pipe",color:"#64748b",pts:3};});
 }
 var canvas=document.getElementById("canvas");
 var ctx=canvas.getContext("2d");
 function resize(){
-  var ga=document.getElementById("game-area");
-  canvas.width=ga.clientWidth;
-  canvas.height=ga.clientHeight;
-  draw();
+var ga=document.getElementById("game-area");
+var availW=ga.clientWidth,availH=ga.clientHeight;
+TILE=Math.max(MINTILE,Math.floor(Math.min(availW/COLS,availH/ROWS)));
+canvas.width=TILE*COLS;
+canvas.height=TILE*ROWS;
+draw();
 }
 window.addEventListener("resize",resize);
 var GRASS_COLORS=["#1a3d1a","#1f4a1f","#224d22","#1d421d"];
@@ -122,224 +141,278 @@ var PATH_COLORS=["#5c4a2a","#6b5730","#584526"];
 var WATER_COLORS=["#0d3060","#0f3870","#0e3468"];
 function pickC(arr,seed){return arr[seed%arr.length];}
 function lighten(hex,amt){
-  var n=parseInt(hex.slice(1),16);
-  var r=Math.min(255,((n>>16)&255)+amt);
-  var g=Math.min(255,((n>>8)&255)+amt);
-  var b=Math.min(255,(n&255)+amt);
-  return "#"+(((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1));
+var n=parseInt(hex.slice(1),16);
+var r=Math.min(255,((n>>16)&255)+amt);
+var g=Math.min(255,((n>>8)&255)+amt);
+var b=Math.min(255,(n&255)+amt);
+return "#"+(((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1));
 }
 function drawTile(c,r,hover){
-  var x=c*TILE,y=r*TILE;
-  var t=getT(c,r);
-  var seed=c*31+r*17;
-  var base;
-  if(t==="water") base=pickC(WATER_COLORS,seed);
-  else if(t==="path") base=pickC(PATH_COLORS,seed);
-  else if(t==="rock") base="#3d3d3d";
-  else if(t==="tree") base="#1a5c1a";
-  else base=pickC(GRASS_COLORS,seed);
-  ctx.fillStyle=hover?lighten(base,25):base;
-  ctx.fillRect(x,y,TILE,TILE);
-  ctx.strokeStyle="rgba(0,0,0,0.2)";
-  ctx.lineWidth=1;
-  ctx.strokeRect(x+.5,y+.5,TILE-1,TILE-1);
-  if(t==="water"){
-    ctx.fillStyle="rgba(30,100,180,0.25)";
-    ctx.fillRect(x,y,TILE,TILE);
-    ctx.fillStyle="rgba(100,180,255,0.4)";
-    ctx.font="11px sans-serif";
-    ctx.textAlign="center";
-    ctx.textBaseline="middle";
-    ctx.fillText("~~~",x+TILE/2,y+TILE/2);
-  } else if(t==="tree"){
-    ctx.fillStyle="#0d3d0d";
-    ctx.beginPath();
-    ctx.arc(x+TILE/2,y+TILE/2,10,0,Math.PI*2);
-    ctx.fill();
-    ctx.fillStyle="#1a6b1a";
-    ctx.beginPath();
-    ctx.arc(x+TILE/2-4,y+TILE/2-3,7,0,Math.PI*2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(x+TILE/2+4,y+TILE/2-3,7,0,Math.PI*2);
-    ctx.fill();
-  } else if(t==="rock"){
-    ctx.fillStyle="#555";
-    ctx.beginPath();
-    ctx.ellipse(x+TILE/2,y+TILE/2,10,7,0.3,0,Math.PI*2);
-    ctx.fill();
-  } else if(t==="path"){
-    ctx.strokeStyle="rgba(255,220,150,0.12)";
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    ctx.moveTo(x+2,y+TILE/2);
-    ctx.lineTo(x+TILE-2,y+TILE/2);
-    ctx.stroke();
-  }
+var x=c*TILE,y=r*TILE;
+var t=getT(c,r);
+var seed=c*31+r*17;
+var base;
+if(t==="water") base=pickC(WATER_COLORS,seed);
+else if(t==="path") base=pickC(PATH_COLORS,seed);
+else if(t==="rock") base="#3d3d3d";
+else if(t==="tree") base="#1a5c1a";
+else base=pickC(GRASS_COLORS,seed);
+ctx.fillStyle=hover?lighten(base,25):base;
+ctx.fillRect(x,y,TILE,TILE);
+ctx.strokeStyle="rgba(0,0,0,0.2)";
+ctx.lineWidth=1;
+ctx.strokeRect(x+.5,y+.5,TILE-1,TILE-1);
+if(t==="water"){
+ctx.fillStyle="rgba(30,100,180,0.25)";
+ctx.fillRect(x,y,TILE,TILE);
+ctx.fillStyle="rgba(100,180,255,0.4)";
+ctx.font="11px sans-serif";
+ctx.textAlign="center";
+ctx.textBaseline="middle";
+ctx.fillText("~~~",x+TILE/2,y+TILE/2);
+} else if(t==="tree"){
+ctx.fillStyle="#0d3d0d";
+ctx.beginPath();
+ctx.arc(x+TILE/2,y+TILE/2,10,0,Math.PI*2);
+ctx.fill();
+ctx.fillStyle="#1a6b1a";
+ctx.beginPath();
+ctx.arc(x+TILE/2-4,y+TILE/2-3,7,0,Math.PI*2);
+ctx.fill();
+ctx.beginPath();
+ctx.arc(x+TILE/2+4,y+TILE/2-3,7,0,Math.PI*2);
+ctx.fill();
+} else if(t==="rock"){
+ctx.fillStyle="#555";
+ctx.beginPath();
+ctx.ellipse(x+TILE/2,y+TILE/2,10,7,0.3,0,Math.PI*2);
+ctx.fill();
+} else if(t==="path"){
+ctx.strokeStyle="rgba(255,220,150,0.12)";
+ctx.lineWidth=2;
+ctx.beginPath();
+ctx.moveTo(x+2,y+TILE/2);
+ctx.lineTo(x+TILE-2,y+TILE/2);
+ctx.stroke();
+}
 }
 function drawBuilding(c,r,cell){
-  var x=c*TILE,y=r*TILE;
-  var isHouse=cell.type==="house";
-  var isPipe=cell.type==="pipe";
-  var isConn=cell._connected;
-  if(isPipe){
-    ctx.fillStyle=isConn?"rgba(34,168,212,0.7)":"rgba(60,80,100,0.6)";
-    ctx.fillRect(x+TILE/2-4,y+4,8,TILE-8);
-    ctx.fillRect(x+4,y+TILE/2-4,TILE-8,8);
-    ctx.beginPath();
-    ctx.arc(x+TILE/2,y+TILE/2,6,0,Math.PI*2);
-    ctx.fillStyle=isConn?"#33c8f0":"#445566";
-    ctx.fill();
-    if(isConn){
-      ctx.strokeStyle="rgba(0,212,255,0.5)";
-      ctx.lineWidth=1;
-      ctx.stroke();
-    }
-    return;
-  }
-  ctx.fillStyle="rgba(0,0,0,0.3)";
-  ctx.beginPath();
-  ctx.ellipse(x+TILE/2+2,y+TILE-7,14,5,0,0,Math.PI*2);
-  ctx.fill();
-  var bx=x+7,by=y+7,bw=TILE-14,bh=TILE-14;
-  var grad=ctx.createRadialGradient(x+TILE/2,y+TILE/2,4,x+TILE/2,y+TILE/2,20);
-  grad.addColorStop(0,lighten(cell.color,50));
-  grad.addColorStop(1,cell.color);
-  ctx.fillStyle=grad;
-  ctx.beginPath();
-  ctx.moveTo(bx+6,by);
-  ctx.lineTo(bx+bw-6,by);
-  ctx.quadraticCurveTo(bx+bw,by,bx+bw,by+6);
-  ctx.lineTo(bx+bw,by+bh-6);
-  ctx.quadraticCurveTo(bx+bw,by+bh,bx+bw-6,by+bh);
-  ctx.lineTo(bx+6,by+bh);
-  ctx.quadraticCurveTo(bx,by+bh,bx,by+bh-6);
-  ctx.lineTo(bx,by+6);
-  ctx.quadraticCurveTo(bx,by,bx+6,by);
-  ctx.closePath();
-  ctx.fill();
-  if(isConn||cell.source){
-    ctx.strokeStyle="#00d4ff";
-    ctx.lineWidth=2;
-    ctx.shadowColor="#00d4ff";
-    ctx.shadowBlur=8;
-    ctx.stroke();
-    ctx.shadowBlur=0;
-  } else {
-    ctx.strokeStyle="rgba(255,255,255,0.15)";
-    ctx.lineWidth=1;
-    ctx.stroke();
-  }
-  ctx.font="bold 14px sans-serif";
-  ctx.textAlign="center";
-  ctx.textBaseline="middle";
-  ctx.fillStyle="#fff";
-  var labels={house:"H",well:"W",borehole:"B",tower:"T",filter:"F",solar:"S"};
-  var icons={house:"\u{1F3E0}",well:"\u{1FAA3}",borehole:"\u26CF",tower:"\u{1F5FC}",filter:"\u{1F52C}",solar:"\u2600"};
-  ctx.font="20px serif";
-  ctx.fillText(icons[cell.type]||cell.type.charAt(0).toUpperCase(),x+TILE/2,y+TILE/2);
-  if(isHouse&&isConn){
-    ctx.font="bold 10px sans-serif";
-    ctx.fillStyle="#22e58a";
-    ctx.textAlign="center";
-    ctx.textBaseline="top";
-    ctx.fillText("OK",x+TILE/2,y+4);
-  }
+var x=c*TILE,y=r*TILE;
+var isHouse=cell.type==="house";
+var isPipe=cell.type==="pipe";
+var isConn=cell._connected;
+if(isPipe){
+ctx.fillStyle=isConn?"rgba(34,168,212,0.7)":"rgba(60,80,100,0.6)";
+ctx.fillRect(x+TILE/2-4,y+4,8,TILE-8);
+ctx.fillRect(x+4,y+TILE/2-4,TILE-8,8);
+ctx.beginPath();
+ctx.arc(x+TILE/2,y+TILE/2,6,0,Math.PI*2);
+ctx.fillStyle=isConn?"#33c8f0":"#445566";
+ctx.fill();
+if(isConn){
+ctx.strokeStyle="rgba(0,212,255,0.5)";
+ctx.lineWidth=1;
+ctx.stroke();
+}
+return;
+}
+ctx.fillStyle="rgba(0,0,0,0.3)";
+ctx.beginPath();
+ctx.ellipse(x+TILE/2+2,y+TILE-7,14,5,0,0,Math.PI*2);
+ctx.fill();
+var bx=x+7,by=y+7,bw=TILE-14,bh=TILE-14;
+var grad=ctx.createRadialGradient(x+TILE/2,y+TILE/2,4,x+TILE/2,y+TILE/2,20);
+grad.addColorStop(0,lighten(cell.color,50));
+grad.addColorStop(1,cell.color);
+ctx.fillStyle=grad;
+ctx.beginPath();
+ctx.moveTo(bx+6,by);
+ctx.lineTo(bx+bw-6,by);
+ctx.quadraticCurveTo(bx+bw,by,bx+bw,by+6);
+ctx.lineTo(bx+bw,by+bh-6);
+ctx.quadraticCurveTo(bx+bw,by+bh,bx+bw-6,by+bh);
+ctx.lineTo(bx+6,by+bh);
+ctx.quadraticCurveTo(bx,by+bh,bx,by+bh-6);
+ctx.lineTo(bx,by+6);
+ctx.quadraticCurveTo(bx,by,bx+6,by);
+ctx.closePath();
+ctx.fill();
+if(isConn||cell.source){
+ctx.strokeStyle="#00d4ff";
+ctx.lineWidth=2;
+ctx.shadowColor="#00d4ff";
+ctx.shadowBlur=8;
+ctx.stroke();
+ctx.shadowBlur=0;
+} else {
+ctx.strokeStyle="rgba(255,255,255,0.15)";
+ctx.lineWidth=1;
+ctx.stroke();
+}
+ctx.font="bold 14px sans-serif";
+ctx.textAlign="center";
+ctx.textBaseline="middle";
+ctx.fillStyle="#fff";
+var icons={house:"🏠",well:"🪣",borehole:"⛏",tower:"🗼",filter:"🔬",solar:"☀"};
+ctx.font="20px serif";
+ctx.fillText(icons[cell.type]||cell.type.charAt(0).toUpperCase(),x+TILE/2,y+TILE/2);
+if(isHouse&&isConn){
+ctx.font="bold 10px sans-serif";
+ctx.fillStyle="#4FCB53";
+ctx.textAlign="center";
+ctx.textBaseline="top";
+ctx.fillText("OK",x+TILE/2,y+4);
+}
 }
 function draw(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  for(var r=0;r<ROWS;r++){for(var c=0;c<COLS;c++){var isHov=hoverCell&&hoverCell[0]===c&&hoverCell[1]===r;drawTile(c,r,isHov);var cell=grid[c+","+r];if(cell)drawBuilding(c,r,cell);}}
-  if(hoverCell&&selectedTool&&selectedTool!=="demolish"){
-    var b=BUILDINGS[selectedTool];
-    if(b){ctx.globalAlpha=0.4;ctx.fillStyle=b.color;ctx.fillRect(hoverCell[0]*TILE+10,hoverCell[1]*TILE+10,TILE-20,TILE-20);ctx.globalAlpha=1;}
-  }
-  for(var i=animParticles.length-1;i>=0;i--){
-    var p=animParticles[i];
-    p.life--;
-    p.y-=1.5;
-    p.x+=(Math.random()-.5)*0.6;
-    ctx.globalAlpha=p.life/30;
-    ctx.fillStyle=p.color;
-    ctx.font="bold 12px sans-serif";
-    ctx.textAlign="center";
-    ctx.fillText(p.text,p.x,p.y);
-    ctx.globalAlpha=1;
-    if(p.life<=0) animParticles.splice(i,1);
-  }
+ctx.clearRect(0,0,canvas.width,canvas.height);
+for(var r=0;r<ROWS;r++){for(var c=0;c<COLS;c++){var isHov=hoverCell&&hoverCell[0]===c&&hoverCell[1]===r;drawTile(c,r,isHov);var cell=grid[c+","+r];if(cell)drawBuilding(c,r,cell);}}
+if(hoverCell&&selectedTool&&selectedTool!=="demolish"){
+var b=BUILDINGS[selectedTool];
+if(b){ctx.globalAlpha=0.4;ctx.fillStyle=b.color;ctx.fillRect(hoverCell[0]*TILE+10,hoverCell[1]*TILE+10,TILE-20,TILE-20);ctx.globalAlpha=1;}
+}
+for(var i=animParticles.length-1;i>=0;i--){
+var p=animParticles[i];
+p.life--;
+p.y-=1.5;
+p.x+=(Math.random()-.5)*0.6;
+ctx.globalAlpha=p.life/30;
+ctx.fillStyle=p.color;
+ctx.font="bold 12px sans-serif";
+ctx.textAlign="center";
+ctx.fillText(p.text,p.x,p.y);
+ctx.globalAlpha=1;
+if(p.life<=0) animParticles.splice(i,1);
+}
 }
 function computeConn(){
-  var visited={};
-  var queue=[];
-  Object.keys(grid).forEach(function(k){var v=grid[k];if(v.source){visited[k]=true;queue.push(k);}v._connected=false;});
-  while(queue.length){
-    var key=queue.shift();
-    var parts=key.split(",");
-    var cc=parseInt(parts[0]),cr=parseInt(parts[1]);
-    [[0,1],[0,-1],[1,0],[-1,0]].forEach(function(d){
-      var nk=(cc+d[0])+","+(cr+d[1]);
-      if(!visited[nk]){var n=grid[nk];if(n&&(n.type==="pipe"||n.type==="house")){visited[nk]=true;queue.push(nk);n._connected=true;}}
-    });
-  }
-  Object.keys(grid).forEach(function(k){if(grid[k].source)grid[k]._connected=true;});
+var visited={};
+var queue=[];
+Object.keys(grid).forEach(function(k){var v=grid[k];if(v.source){visited[k]=true;queue.push(k);}v._connected=false;});
+while(queue.length){
+var key=queue.shift();
+var parts=key.split(",");
+var cc=parseInt(parts[0]),cr=parseInt(parts[1]);
+[[0,1],[0,-1],[1,0],[-1,0]].forEach(function(d){
+var nk=(cc+d[0])+","+(cr+d[1]);
+if(!visited[nk]){var n=grid[nk];if(n&&(n.type==="pipe"||n.type==="house")){visited[nk]=true;queue.push(nk);n._connected=true;}}
+});
+}
+Object.keys(grid).forEach(function(k){if(grid[k].source)grid[k]._connected=true;});
 }
 function recalc(){
-  computeConn();
-  var houses=Object.values(grid).filter(function(v){return v.type==="house";});
-  var served=houses.filter(function(v){return v._connected;}).length;
-  var total=houses.length;
-  var pct=total>0?Math.round(served/total*100):0;
-  score=pct;
-  document.getElementById("served").textContent=served+" / "+total;
-  document.getElementById("score-bar").style.width=pct+"%";
-  document.getElementById("score-pct").textContent=pct+"%";
-  updateAfford();
-  checkMiles(pct);
-  draw();
+computeConn();
+var houses=Object.values(grid).filter(function(v){return v.type==="house";});
+var served=houses.filter(function(v){return v._connected;}).length;
+var total=houses.length;
+var pct=total>0?Math.round(served/total*100):0;
+score=pct;
+document.getElementById("served").textContent=served+" / "+total;
+document.getElementById("score-bar").style.width=pct+"%";
+document.getElementById("score-pct").textContent=pct+"%";
+updateAfford();
+checkMiles(pct);
+draw();
 }
 function checkMiles(pct){
-  var msgs={25:{stat:"1,200 people",body:"25% of the village has clean water. Real progress!"},50:{stat:"3,500 people",body:"Half the village has clean water. Lives are changing."},75:{stat:"7,000 people",body:"75% served! Communities are thriving."},100:{stat:"12,400 people",body:"Full water security achieved for the village!"}};
-  [25,50,75,100].forEach(function(m){if(pct>=m&&!milestones[m]){milestones[m]=true;var t=m===100?"Village Complete!":"Milestone Reached!";showModal(t,msgs[m].body,msgs[m].stat);}});
+var msgs={25:{stat:"1,200 people",body:"25% of the village has clean water. Real progress!"},50:{stat:"3,500 people",body:"Half the village has clean water. Lives are changing."},75:{stat:"7,000 people",body:"75% served! Communities are thriving."},100:{stat:"12,400 people",body:"Full water security achieved for the village!"}};
+[25,50,75,100].forEach(function(m){if(pct>=m&&!milestones[m]){milestones[m]=true;var t=m===100?"Village Complete!":"Milestone Reached!";showModal(t,msgs[m].body,msgs[m].stat);if(m===100)spawnConfetti();}});
 }
 function updateAfford(){Object.keys(BUILDINGS).forEach(function(type){var el=document.getElementById("bb-"+type);if(!el)return;if(BUILDINGS[type].cost>cans)el.classList.add("unafford");else el.classList.remove("unafford");});}
 function selectTool(type){
-  selectedTool=type;
-  document.querySelectorAll(".bcard,#demolish-btn").forEach(function(el){el.classList.remove("sel");});
-  var el=document.getElementById("bb-"+type)||("demolish"===type?document.getElementById("demolish-btn"):null);
-  if(el)el.classList.add("sel");
-  var nm={well:"Hand-Dug Well",borehole:"Borehole",tower:"Water Tower",filter:"Filter Unit",solar:"Solar Pump",pipe:"Pipe",demolish:"Demolish - click to remove"};
-  document.getElementById("tool-info").textContent="Tool: "+(nm[type]||type);
+selectedTool=type;
+document.querySelectorAll(".bcard,#demolish-btn").forEach(function(el){el.classList.remove("sel");});
+var el=document.getElementById("bb-"+type)||("demolish"===type?document.getElementById("demolish-btn"):null);
+if(el)el.classList.add("sel");
+var nm={well:"Hand-Dug Well",borehole:"Borehole",tower:"Water Tower",filter:"Filter Unit",solar:"Solar Pump",pipe:"Pipe",demolish:"Demolish - click to remove"};
+document.getElementById("tool-info").textContent="Tool: "+(nm[type]||type);
 }
 function addParticle(c,r,text,color){animParticles.push({x:c*TILE+TILE/2,y:r*TILE+8,text:text,color:color,life:30});}
 function showModal(title,body,stat){document.getElementById("modal-title").textContent=title;document.getElementById("modal-body").textContent=body;document.getElementById("modal-stat").textContent=stat;document.getElementById("modal").classList.add("show");}
 function closeModal(){document.getElementById("modal").classList.remove("show");}
-function dismissCrisis(){if(cans<5)return;cans-=5;document.getElementById("cans").textContent=cans;document.getElementById("crisis").classList.remove("show");crisisActive=false;updateAfford();}
+function spawnConfetti(){
+var colors=["#FFC907","#2E9DF7","#4FCB53","#FF902A","#F5402C","#159A48"];
+var container=document.getElementById("confetti-container");
+for(var i=0;i<80;i++){
+(function(){
+var el=document.createElement("div");
+var color=colors[Math.floor(Math.random()*colors.length)];
+var left=Math.random()*100;
+var size=6+Math.random()*6;
+var duration=2.5+Math.random()*1.5;
+var delay=Math.random()*0.4;
+el.style.cssText="position:absolute;top:-10px;left:"+left+"vw;width:"+size+"px;height:"+(size*0.4)+"px;background:"+color+";opacity:0.9;transform:rotate("+(Math.random()*360)+"deg);animation:confetti-fall "+duration+"s linear "+delay+"s forwards;";
+container.appendChild(el);
+setTimeout(function(){el.remove();},(duration+delay)*1000+100);
+})();
+}
+}
+function resetGame(){
+cans=80;score=0;selectedTool=null;hoverCell=null;
+milestones={25:false,50:false,75:false,100:false};
+crisisActive=false;
+if(crisisPenaltyTimer){clearTimeout(crisisPenaltyTimer);crisisPenaltyTimer=null;}
+document.getElementById("crisis").classList.remove("show");
+document.querySelectorAll(".bcard,#demolish-btn").forEach(function(el){el.classList.remove("sel");});
+document.getElementById("tool-info").textContent="Select a building to place";
+initGrid();
+document.getElementById("cans").textContent=cans;
+recalc();
+}
+function dismissCrisis(){
+if(cans<5)return;
+cans-=5;
+document.getElementById("cans").textContent=cans;
+document.getElementById("crisis").classList.remove("show");
+crisisActive=false;
+if(crisisPenaltyTimer){clearTimeout(crisisPenaltyTimer);crisisPenaltyTimer=null;}
+updateAfford();
+scheduleNextCrisis();
+}
 function cellFromEvent(e){var rect=canvas.getBoundingClientRect();var mx=e.clientX-rect.left,my=e.clientY-rect.top;var c=Math.floor(mx/TILE),r=Math.floor(my/TILE);if(c>=0&&c<COLS&&r>=0&&r<ROWS)return [c,r];return null;}
 canvas.addEventListener("mousemove",function(e){hoverCell=cellFromEvent(e);if(hoverCell){var c=hoverCell[0],r=hoverCell[1];var cell=grid[c+","+r];var tip=document.getElementById("tip");if(cell){var connected=cell._connected;var bname={house:"Household",well:"Hand-Dug Well",borehole:"Borehole",tower:"Water Tower",filter:"Filter Unit",solar:"Solar Pump",pipe:"Pipe"}[cell.type]||cell.type;tip.innerHTML="<b>"+bname+"</b><br>"+(connected?"Connected to clean water":"Needs water connection");tip.style.display="block";tip.style.left=(e.clientX+12)+"px";tip.style.top=(e.clientY-10)+"px";}else{tip.style.display="none";}}
 draw();});
 canvas.addEventListener("mouseleave",function(){hoverCell=null;document.getElementById("tip").style.display="none";draw();});
 canvas.addEventListener("click",function(e){
-  var cp=cellFromEvent(e);
-  if(!cp||!selectedTool)return;
-  var c=cp[0],r=cp[1],key=c+","+r;
-  var existing=grid[key];
-  if(selectedTool==="demolish"){if(existing&&existing.type!=="house"){var refund=Math.ceil((BUILDINGS[existing.type]?BUILDINGS[existing.type].cost:0)*0.5);cans+=refund;document.getElementById("cans").textContent=cans;delete grid[key];addParticle(c,r,"+"+refund+" cans","#ffd700");recalc();}return;}
-  var b=BUILDINGS[selectedTool];
-  if(!b||cans<b.cost){if(b&&cans<b.cost)addParticle(c,r,"Not enough cans","#ff6b6b");draw();return;}
-  if(existing)return;
-  var t=getT(c,r);
-  if(t==="water"||t==="rock")return;
-  grid[key]={type:selectedTool,icon:selectedTool,color:b.color,pts:b.pts,source:["well","borehole","tower","filter","solar"].indexOf(selectedTool)>=0};
-  cans-=b.cost;
-  document.getElementById("cans").textContent=cans;
-  addParticle(c,r,"+"+b.pts+"pts","#22e58a");
-  recalc();
+var cp=cellFromEvent(e);
+if(!cp||!selectedTool)return;
+var c=cp[0],r=cp[1],key=c+","+r;
+var existing=grid[key];
+if(selectedTool==="demolish"){if(existing&&existing.type!=="house"){var refund=Math.ceil((BUILDINGS[existing.type]?BUILDINGS[existing.type].cost:0)*0.5);cans+=refund;document.getElementById("cans").textContent=cans;delete grid[key];addParticle(c,r,"+"+refund+" cans","#FFC907");recalc();}return;}
+var b=BUILDINGS[selectedTool];
+if(!b||cans<b.cost){if(b&&cans<b.cost)addParticle(c,r,"Not enough cans","#ff6b6b");draw();return;}
+if(existing)return;
+var t=getT(c,r);
+if(t==="water"||t==="rock")return;
+grid[key]={type:selectedTool,icon:selectedTool,color:b.color,pts:b.pts,source:["well","borehole","tower","filter","solar"].indexOf(selectedTool)>=0};
+cans-=b.cost;
+document.getElementById("cans").textContent=cans;
+addParticle(c,r,"+"+b.pts+"pts","#4FCB53");
+recalc();
 });
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){selectedTool=null;document.querySelectorAll(".bcard,#demolish-btn").forEach(function(el){el.classList.remove("sel");});document.getElementById("tool-info").textContent="Select a building to place";draw();}});
-function triggerCrisis(){if(crisisActive)return;crisisActive=true;var evs=["Drought detected - water sources weakened.","Contamination alert! Filtration units needed.","Population surge - new households need water."];document.getElementById("crisis-msg").textContent=evs[Math.floor(Math.random()*evs.length)];document.getElementById("crisis").classList.add("show");}
-setTimeout(triggerCrisis,20000);
+function triggerCrisis(){
+if(crisisActive)return;
+crisisActive=true;
+var evs=["Drought detected - water sources weakened.","Contamination alert! Filtration units needed.","Population surge - new households need water."];
+document.getElementById("crisis-msg").textContent=evs[Math.floor(Math.random()*evs.length)];
+document.getElementById("crisis").classList.add("show");
+crisisPenaltyTimer=setTimeout(function(){
+if(crisisActive){
+cans=Math.max(0,cans-8);
+document.getElementById("cans").textContent=cans;
+document.getElementById("crisis").classList.remove("show");
+crisisActive=false;
+updateAfford();
+}
+scheduleNextCrisis();
+},8000);
+}
+function scheduleNextCrisis(){setTimeout(triggerCrisis,15000+Math.random()*10000);}
 initGrid();
 resize();
 recalc();
+scheduleNextCrisis();
 setInterval(draw,100);
 </script>
 </body>
