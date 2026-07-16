@@ -4,9 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Water Rising</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Segoe UI",system-ui,sans-serif;background:#0a1628;color:#e8f4fd;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+body{font-family:"Poppins","Segoe UI",system-ui,sans-serif;background:#0a1628;color:#e8f4fd;height:100vh;overflow:hidden;display:flex;flex-direction:column}
 #hud{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#0d2140,#0a1f3a);border-bottom:2px solid #1e4d8c;padding:8px 20px;gap:16px;flex-shrink:0;box-shadow:0 2px 12px rgba(0,0,0,0.5);flex-wrap:wrap}
 .hud-block{display:flex;flex-direction:column;align-items:center;gap:2px}
 .hud-label{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:#7fb3d3;font-weight:600}
@@ -34,7 +37,6 @@ body{font-family:"Segoe UI",system-ui,sans-serif;background:#0a1628;color:#e8f4f
 .sep{height:1px;background:#1e4d8c;margin:2px 0}
 #demolish-btn{background:linear-gradient(135deg,#5c1010,#3d0a0a);border:1.5px solid #8b2020;border-radius:8px;padding:6px 4px;cursor:pointer;text-align:center;color:#ff6b6b;font-size:10px;font-weight:700;transition:all .15s;margin-top:2px}
 #demolish-btn:hover{background:linear-gradient(135deg,#7a1515,#5c0f0f);border-color:#cc3333}
-#demolish-btn.sel{background:linear-gradient(135deg,#8b1a1a,#6b1010);border-color:#ff4444;box-shadow:0 0 10px rgba(255,68,68,.4)}
 #reset-btn{background:linear-gradient(135deg,#0d3d5c,#082a40);border:1.5px solid #1e6d9c;border-radius:8px;padding:6px 4px;cursor:pointer;text-align:center;color:#7fd3ff;font-size:10px;font-weight:700;transition:all .15s;margin-top:2px}
 #reset-btn:hover{background:linear-gradient(135deg,#12507a,#0a3a58);border-color:#2a9bd4}
 #game-area{flex:1;position:relative;overflow:hidden;background:#0a1f0a;display:flex;align-items:center;justify-content:center}
@@ -58,6 +60,19 @@ body{font-family:"Segoe UI",system-ui,sans-serif;background:#0a1628;color:#e8f4f
 #crisis-btn{background:#8b2020;border:1px solid #cc3333;color:#fff;border-radius:6px;padding:6px 14px;font-size:11px;cursor:pointer;font-weight:700}
 #confetti-container{position:fixed;inset:0;pointer-events:none;z-index:300;overflow:hidden}
 @keyframes confetti-fall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:.3}}
+#start-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:500}
+#start-overlay.show{display:flex}
+.diff-row{display:flex;gap:12px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.diff-btn{background:linear-gradient(135deg,#1b6fa8,#0d4a7a);border:1.5px solid #2a7bc8;color:#fff;border-radius:10px;padding:14px 18px;font-size:14px;font-weight:700;cursor:pointer;flex:1;min-width:130px;text-align:left;font-family:inherit}
+.diff-btn:hover{border-color:#00d4ff;box-shadow:0 0 12px rgba(0,212,255,.4);transform:translateY(-1px)}
+.diff-btn small{display:block;font-weight:500;color:#acd4ef;margin-top:6px;font-size:11px;line-height:1.4}
+.diff-btn.easy{border-color:#4FCB53}
+.diff-btn.hard{border-color:#F5402C}
+#footer{flex-shrink:0;background:linear-gradient(135deg,#052a1a,#04351f);border-top:2px solid #159A48;padding:6px 20px;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+#footer .fw-logo{font-weight:800;color:#FFC907;font-size:13px}
+#footer a{color:#7fd3ff;font-size:11px;font-weight:600;text-decoration:none;border-bottom:1px solid rgba(127,211,255,.4);padding-bottom:1px}
+#footer a:hover{color:#00d4ff;border-color:#00d4ff}
+#footer .fw-tag{font-size:10px;color:#7fb3d3}
 @media (max-width:700px){
 #main{flex-direction:column}
 #sidebar{flex-direction:row;width:100%;height:auto;max-height:96px;overflow-x:auto;overflow-y:hidden;border-right:none;border-bottom:2px solid #1e4d8c;padding:6px 4px}
@@ -67,33 +82,39 @@ body{font-family:"Segoe UI",system-ui,sans-serif;background:#0a1628;color:#e8f4f
 #hud{padding:8px 10px;gap:8px}
 .hud-val{font-size:18px}
 #game-area{width:100%}
+#footer{padding:6px 10px;gap:8px}
+#footer .fw-tag{display:none}
 }
 </style>
 </head>
 <body>
+<div id="start-overlay" class="show"><div class="modal-box"><h2>Choose Your Difficulty</h2><p>Pick a mode. It changes your starting budget, how often crises hit, and whether you're racing a clock.</p><div class="diff-row"><button class="diff-btn easy" onclick="chooseDifficulty('easy')">Easy<small>110 jerry cans &middot; rare, gentle crises &middot; no time limit</small></button><button class="diff-btn" onclick="chooseDifficulty('normal')">Normal<small>80 jerry cans &middot; standard crises &middot; no time limit</small></button><button class="diff-btn hard" onclick="chooseDifficulty('hard')">Hard<small>55 jerry cans &middot; frequent, severe crises &middot; 4:00 countdown</small></button></div></div></div>
 <div id="hud">
-<div class="hud-block"><span class="hud-label">🪣 Jerry Cans</span><span class="hud-val gold" id="cans">80</span></div>
-<div id="score-wrap"><span class="hud-label">💧 Water Score</span><div id="score-bar-bg"><div id="score-bar"></div></div><span id="score-pct">0%</span></div>
-<div class="hud-block"><span class="hud-label">🏠 Households Served</span><span class="hud-val green" id="served">0 / 0</span></div>
+<div class="hud-block"><span class="hud-label">Jerry Cans</span><span class="hud-val gold" id="cans">80</span></div>
+<div id="score-wrap"><span class="hud-label">Water Score</span><div id="score-bar-bg"><div id="score-bar"></div></div><span id="score-pct">0%</span></div>
+<div class="hud-block"><span class="hud-label">Households Served</span><span class="hud-val green" id="served">0 / 0</span></div>
+<div class="hud-block"><span class="hud-label">Mode</span><span class="hud-val" id="diff-name" style="color:#00d4ff">-</span></div>
+<div class="hud-block" id="timer-block" style="display:none"><span class="hud-label">Time Left</span><span class="hud-val" id="timer-val">4:00</span></div>
 <div id="level-badge"><div id="level-name">Village</div><div id="level-num">Nyamlell</div></div>
 </div>
 <div id="main">
 <div id="sidebar">
 <h3>Build</h3>
-<div class="bcard" id="bb-well" onclick="selectTool('well')"><span class="b-icon">🪣</span><span class="b-name">Hand-Dug Well</span><span class="b-cost">5 cans</span><span class="b-pts">+5 pts</span></div>
-<div class="bcard" id="bb-borehole" onclick="selectTool('borehole')"><span class="b-icon">⛏️</span><span class="b-name">Borehole</span><span class="b-cost">12 cans</span><span class="b-pts">+10 pts</span></div>
-<div class="bcard" id="bb-tower" onclick="selectTool('tower')"><span class="b-icon">🗼</span><span class="b-name">Water Tower</span><span class="b-cost">18 cans</span><span class="b-pts">+15 pts</span></div>
-<div class="bcard" id="bb-filter" onclick="selectTool('filter')"><span class="b-icon">🔬</span><span class="b-name">Filter Unit</span><span class="b-cost">10 cans</span><span class="b-pts">+12 pts</span></div>
-<div class="bcard" id="bb-solar" onclick="selectTool('solar')"><span class="b-icon">☀️</span><span class="b-name">Solar Pump</span><span class="b-cost">22 cans</span><span class="b-pts">+20 pts</span></div>
+<div class="bcard" id="bb-well" onclick="selectTool('well')"><span class="b-icon">W</span><span class="b-name">Hand-Dug Well</span><span class="b-cost">5 cans</span><span class="b-pts">+5 pts</span></div>
+<div class="bcard" id="bb-borehole" onclick="selectTool('borehole')"><span class="b-icon">B</span><span class="b-name">Borehole</span><span class="b-cost">12 cans</span><span class="b-pts">+10 pts</span></div>
+<div class="bcard" id="bb-tower" onclick="selectTool('tower')"><span class="b-icon">T</span><span class="b-name">Water Tower</span><span class="b-cost">18 cans</span><span class="b-pts">+15 pts</span></div>
+<div class="bcard" id="bb-filter" onclick="selectTool('filter')"><span class="b-icon">F</span><span class="b-name">Filter Unit</span><span class="b-cost">10 cans</span><span class="b-pts">+12 pts</span></div>
+<div class="bcard" id="bb-solar" onclick="selectTool('solar')"><span class="b-icon">S</span><span class="b-name">Solar Pump</span><span class="b-cost">22 cans</span><span class="b-pts">+20 pts</span></div>
 <div class="sep"></div>
-<div class="bcard" id="bb-pipe" onclick="selectTool('pipe')"><span class="b-icon">🔩</span><span class="b-name">Pipe</span><span class="b-cost">2 cans</span><span class="b-pts">+3/tile</span></div>
+<div class="bcard" id="bb-pipe" onclick="selectTool('pipe')"><span class="b-icon">P</span><span class="b-name">Pipe</span><span class="b-cost">2 cans</span><span class="b-pts">+3/tile</span></div>
 <div class="sep"></div>
-<div id="demolish-btn" onclick="selectTool('demolish')">🗑️ Demolish<br><small>50% refund</small></div>
-<div id="reset-btn" onclick="resetGame()">🔄 Reset Village<br><small>start over</small></div>
+<div id="demolish-btn" onclick="selectTool('demolish')">Demolish<br><small>50% refund</small></div>
+<div id="reset-btn" onclick="resetGame()">Reset Village<br><small>choose mode again</small></div>
 </div>
 <div id="game-area"><canvas id="canvas"></canvas></div>
 </div>
 <div id="toolbar"><span id="tool-info">Select a building to place</span><span><span class="key-hint">Click</span> to place &nbsp;|&nbsp; <span class="key-hint">Pipe</span> connects sources to homes &nbsp;|&nbsp; <span class="key-hint">ESC</span> deselect</span></div>
+<div id="footer"><span class="fw-logo">charity: water</span><a href="https://www.charitywater.org/" target="_blank" rel="noopener">Visit charitywater.org</a><a href="https://www.charitywater.org/donate" target="_blank" rel="noopener">Donate Now</a><span class="fw-tag">100% of public donations fund clean water projects</span></div>
 <div id="tip"></div>
 <div id="crisis"><h4>Warning! Crisis Event!</h4><p id="crisis-msg">Drought detected.</p><button id="crisis-btn" onclick="dismissCrisis()">Respond (-5 cans)</button></div>
 <div id="modal"><div class="modal-box"><h2 id="modal-title">Milestone Reached!</h2><p id="modal-body">You connected 25% of the village.</p><div class="modal-stat" id="modal-stat">1,200 people</div><p style="font-size:11px;color:#7fb3d3;margin-bottom:16px">Data from <span class="cw-logo">charity: water</span></p><button class="modal-btn" onclick="closeModal()">Keep Building</button></div></div>
@@ -101,7 +122,8 @@ body{font-family:"Segoe UI",system-ui,sans-serif;background:#0a1628;color:#e8f4f
 <script>
 var TILE=52,COLS=16,ROWS=13,MINTILE=22;
 var BUILDINGS={well:{icon:"W",name:"Hand-Dug Well",cost:5,pts:5,color:"#1b9ce8"},borehole:{icon:"B",name:"Borehole",cost:12,pts:10,color:"#2ab8e0"},tower:{icon:"T",name:"Water Tower",cost:18,pts:15,color:"#7b61ff"},filter:{icon:"F",name:"Filter Unit",cost:10,pts:12,color:"#22c55e"},solar:{icon:"S",name:"Solar Pump",cost:22,pts:20,color:"#f59e0b"},pipe:{icon:"P",name:"Pipe Segment",cost:2,pts:3,color:"#64748b"}};
-var cans=80,score=0,selectedTool=null,hoverCell=null,crisisActive=false,crisisPenaltyTimer=null;
+var DIFF={easy:{cans:110,crisisMin:26000,crisisMax:40000,penalty:4,crisisWindow:10000,timeLimit:null},normal:{cans:80,crisisMin:15000,crisisMax:25000,penalty:8,crisisWindow:8000,timeLimit:null},hard:{cans:55,crisisMin:8000,crisisMax:14000,penalty:12,crisisWindow:5000,timeLimit:240}};
+var cans=80,score=0,selectedTool=null,hoverCell=null,crisisActive=false,crisisPenaltyTimer=null,timeUp=false,timerInterval=null,timeRemaining=0,currentDifficulty="normal";
 var grid={};
 var animParticles=[];
 var milestones={25:false,50:false,75:false,100:false};
@@ -253,8 +275,8 @@ ctx.font="bold 14px sans-serif";
 ctx.textAlign="center";
 ctx.textBaseline="middle";
 ctx.fillStyle="#fff";
-var icons={house:"🏠",well:"🪣",borehole:"⛏",tower:"🗼",filter:"🔬",solar:"☀"};
-ctx.font="20px serif";
+var icons={house:"H",well:"W",borehole:"Bh",tower:"Tw",filter:"Fl",solar:"Sp"};
+ctx.font="bold 13px sans-serif";
 ctx.fillText(icons[cell.type]||cell.type.charAt(0).toUpperCase(),x+TILE/2,y+TILE/2);
 if(isHouse&&isConn){
 ctx.font="bold 10px sans-serif";
@@ -300,6 +322,33 @@ if(!visited[nk]){var n=grid[nk];if(n&&(n.type==="pipe"||n.type==="house")){visit
 }
 Object.keys(grid).forEach(function(k){if(grid[k].source)grid[k]._connected=true;});
 }
+var actx=null;
+function ensureAudio(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){actx=null;}}return actx;}
+function beep(freq,dur,type,vol,delay){
+var ctxA=ensureAudio();
+if(!ctxA)return;
+delay=delay||0;
+var t0=ctxA.currentTime+delay;
+var osc=ctxA.createOscillator();
+var gain=ctxA.createGain();
+osc.type=type||"sine";
+osc.frequency.setValueAtTime(freq,t0);
+gain.gain.setValueAtTime(0,t0);
+gain.gain.linearRampToValueAtTime(vol||0.2,t0+0.02);
+gain.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+osc.connect(gain).connect(ctxA.destination);
+osc.start(t0);
+osc.stop(t0+dur+0.05);
+}
+function sfxPlace(){beep(660,0.12,"triangle",0.18);}
+function sfxDemolish(){beep(180,0.15,"square",0.15);}
+function sfxDeny(){beep(140,0.18,"sawtooth",0.12);}
+function sfxRespond(){beep(500,0.1,"triangle",0.18);}
+function sfxCrisis(){beep(300,0.25,"sawtooth",0.15);beep(220,0.3,"sawtooth",0.12,0.15);}
+function sfxMilestone(){beep(523,0.15,"sine",0.2);beep(659,0.15,"sine",0.2,0.13);beep(784,0.25,"sine",0.22,0.26);}
+function sfxWin(){beep(523,0.15,"sine",0.22);beep(659,0.15,"sine",0.22,0.14);beep(784,0.15,"sine",0.22,0.28);beep(1047,0.35,"sine",0.25,0.42);}
+function sfxBuzzer(){beep(150,0.4,"square",0.2);beep(120,0.5,"square",0.2,0.25);}
+function sfxStart(){beep(440,0.12,"sine",0.2);beep(660,0.15,"sine",0.2,0.12);}
 function recalc(){
 computeConn();
 var houses=Object.values(grid).filter(function(v){return v.type==="house";});
@@ -316,7 +365,7 @@ draw();
 }
 function checkMiles(pct){
 var msgs={25:{stat:"1,200 people",body:"25% of the village has clean water. Real progress!"},50:{stat:"3,500 people",body:"Half the village has clean water. Lives are changing."},75:{stat:"7,000 people",body:"75% served! Communities are thriving."},100:{stat:"12,400 people",body:"Full water security achieved for the village!"}};
-[25,50,75,100].forEach(function(m){if(pct>=m&&!milestones[m]){milestones[m]=true;var t=m===100?"Village Complete!":"Milestone Reached!";showModal(t,msgs[m].body,msgs[m].stat);if(m===100)spawnConfetti();}});
+[25,50,75,100].forEach(function(m){if(pct>=m&&!milestones[m]){milestones[m]=true;var t=m===100?"Village Complete!":"Milestone Reached!";showModal(t,msgs[m].body,msgs[m].stat);if(m===100){spawnConfetti();sfxWin();if(timerInterval){clearInterval(timerInterval);timerInterval=null;}}else{sfxMilestone();}}});
 }
 function updateAfford(){Object.keys(BUILDINGS).forEach(function(type){var el=document.getElementById("bb-"+type);if(!el)return;if(BUILDINGS[type].cost>cans)el.classList.add("unafford");else el.classList.remove("unafford");});}
 function selectTool(type){
@@ -347,17 +396,71 @@ setTimeout(function(){el.remove();},(duration+delay)*1000+100);
 })();
 }
 }
-function resetGame(){
-cans=80;score=0;selectedTool=null;hoverCell=null;
+function chooseDifficulty(level){
+currentDifficulty=level;
+var cfg=DIFF[level];
+cans=cfg.cans;
+timeUp=false;
+document.getElementById("cans").textContent=cans;
+document.getElementById("diff-name").textContent=level.charAt(0).toUpperCase()+level.slice(1);
+document.getElementById("start-overlay").classList.remove("show");
 milestones={25:false,50:false,75:false,100:false};
-crisisActive=false;
+sfxStart();
+initGrid();
+resize();
+recalc();
+scheduleNextCrisis();
+if(cfg.timeLimit){
+document.getElementById("timer-block").style.display="flex";
+startTimer(cfg.timeLimit);
+} else {
+document.getElementById("timer-block").style.display="none";
+if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+}
+}
+function startTimer(seconds){
+timeRemaining=seconds;
+updateTimerDisplay();
+if(timerInterval)clearInterval(timerInterval);
+timerInterval=setInterval(function(){
+timeRemaining--;
+updateTimerDisplay();
+if(timeRemaining<=0){
+clearInterval(timerInterval);
+timerInterval=null;
+endGameTimeUp();
+}
+},1000);
+}
+function updateTimerDisplay(){
+var m=Math.floor(timeRemaining/60),s=timeRemaining%60;
+var el=document.getElementById("timer-val");
+el.textContent=m+":"+(s<10?"0":"")+s;
+el.style.color=timeRemaining<=30?"#ff6b6b":"#fff";
+}
+function endGameTimeUp(){
+if(timeUp)return;
+timeUp=true;
+selectedTool=null;
+sfxBuzzer();
+showModal("Time's Up!","You served "+document.getElementById("served").textContent+" households ("+score+"%) before the clock ran out. Nice effort on Hard mode - try again to beat your score!","Final Score: "+score+"%");
+}
+function resetGame(){
+if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
 if(crisisPenaltyTimer){clearTimeout(crisisPenaltyTimer);crisisPenaltyTimer=null;}
+crisisActive=false;
+timeUp=false;
 document.getElementById("crisis").classList.remove("show");
+document.getElementById("timer-block").style.display="none";
+document.getElementById("diff-name").textContent="-";
+selectedTool=null;
 document.querySelectorAll(".bcard,#demolish-btn").forEach(function(el){el.classList.remove("sel");});
 document.getElementById("tool-info").textContent="Select a building to place";
-initGrid();
-document.getElementById("cans").textContent=cans;
-recalc();
+milestones={25:false,50:false,75:false,100:false};
+grid={};
+hoverCell=null;
+draw();
+document.getElementById("start-overlay").classList.add("show");
 }
 function dismissCrisis(){
 if(cans<5)return;
@@ -367,6 +470,7 @@ document.getElementById("crisis").classList.remove("show");
 crisisActive=false;
 if(crisisPenaltyTimer){clearTimeout(crisisPenaltyTimer);crisisPenaltyTimer=null;}
 updateAfford();
+sfxRespond();
 scheduleNextCrisis();
 }
 function cellFromEvent(e){var rect=canvas.getBoundingClientRect();var mx=e.clientX-rect.left,my=e.clientY-rect.top;var c=Math.floor(mx/TILE),r=Math.floor(my/TILE);if(c>=0&&c<COLS&&r>=0&&r<ROWS)return [c,r];return null;}
@@ -374,13 +478,14 @@ canvas.addEventListener("mousemove",function(e){hoverCell=cellFromEvent(e);if(ho
 draw();});
 canvas.addEventListener("mouseleave",function(){hoverCell=null;document.getElementById("tip").style.display="none";draw();});
 canvas.addEventListener("click",function(e){
+if(timeUp)return;
 var cp=cellFromEvent(e);
 if(!cp||!selectedTool)return;
 var c=cp[0],r=cp[1],key=c+","+r;
 var existing=grid[key];
-if(selectedTool==="demolish"){if(existing&&existing.type!=="house"){var refund=Math.ceil((BUILDINGS[existing.type]?BUILDINGS[existing.type].cost:0)*0.5);cans+=refund;document.getElementById("cans").textContent=cans;delete grid[key];addParticle(c,r,"+"+refund+" cans","#FFC907");recalc();}return;}
+if(selectedTool==="demolish"){if(existing&&existing.type!=="house"){var refund=Math.ceil((BUILDINGS[existing.type]?BUILDINGS[existing.type].cost:0)*0.5);cans+=refund;document.getElementById("cans").textContent=cans;delete grid[key];addParticle(c,r,"+"+refund+" cans","#FFC907");sfxDemolish();recalc();}return;}
 var b=BUILDINGS[selectedTool];
-if(!b||cans<b.cost){if(b&&cans<b.cost)addParticle(c,r,"Not enough cans","#ff6b6b");draw();return;}
+if(!b||cans<b.cost){if(b&&cans<b.cost){addParticle(c,r,"Not enough cans","#ff6b6b");sfxDeny();}draw();return;}
 if(existing)return;
 var t=getT(c,r);
 if(t==="water"||t==="rock")return;
@@ -388,31 +493,36 @@ grid[key]={type:selectedTool,icon:selectedTool,color:b.color,pts:b.pts,source:["
 cans-=b.cost;
 document.getElementById("cans").textContent=cans;
 addParticle(c,r,"+"+b.pts+"pts","#4FCB53");
+sfxPlace();
 recalc();
 });
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){selectedTool=null;document.querySelectorAll(".bcard,#demolish-btn").forEach(function(el){el.classList.remove("sel");});document.getElementById("tool-info").textContent="Select a building to place";draw();}});
 function triggerCrisis(){
+if(timeUp)return;
 if(crisisActive)return;
 crisisActive=true;
+sfxCrisis();
+var cfg=DIFF[currentDifficulty];
 var evs=["Drought detected - water sources weakened.","Contamination alert! Filtration units needed.","Population surge - new households need water."];
 document.getElementById("crisis-msg").textContent=evs[Math.floor(Math.random()*evs.length)];
 document.getElementById("crisis").classList.add("show");
 crisisPenaltyTimer=setTimeout(function(){
 if(crisisActive){
-cans=Math.max(0,cans-8);
+cans=Math.max(0,cans-cfg.penalty);
 document.getElementById("cans").textContent=cans;
 document.getElementById("crisis").classList.remove("show");
 crisisActive=false;
 updateAfford();
 }
 scheduleNextCrisis();
-},8000);
+},cfg.crisisWindow);
 }
-function scheduleNextCrisis(){setTimeout(triggerCrisis,15000+Math.random()*10000);}
-initGrid();
+function scheduleNextCrisis(){
+if(timeUp)return;
+var cfg=DIFF[currentDifficulty];
+setTimeout(function(){triggerCrisis();},cfg.crisisMin+Math.random()*(cfg.crisisMax-cfg.crisisMin));
+}
 resize();
-recalc();
-scheduleNextCrisis();
 setInterval(draw,100);
 </script>
 </body>
